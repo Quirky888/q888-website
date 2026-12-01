@@ -1,0 +1,101 @@
+/* The accepted gallery concept uses the site's fog, display type and quiet metadata. */
+.practice-shell, .practice-footer { width: min(100% - 3rem, 76rem); margin-inline: auto; color: var(--text-ink); }
+.practice-shell { padding-block: 8.5rem 4rem; font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 400; }
+.practice-top-meta .system-meta { top: 2.75rem; pointer-events: none; }
+.practice-shell h1, .practice-shell h2, .practice-shell h3, .practice-shell p, .practice-shell figure { margin: 0; }
+.practice-shell h1, .practice-shell h2, .practice-shell h3 { font-family: var(--font-door-display); font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }
+.practice-shell h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); line-height: 1.03; }
+.practice-shell h2 { font-size: clamp(1.8rem, 3.5vw, 3rem); line-height: 1.1; }
+.practice-shell h3 { font-size: clamp(1.25rem, 2.1vw, 1.7rem); line-height: 1.2; }
+.practice-shell p { font-size: 1.05rem; line-height: 1.75; }
+.practice-shell a { text-underline-offset: .3em; }
+.practice-shell a:focus-visible, .practice-shell button:focus-visible, .practice-shell summary:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.practice-hero { margin-bottom: clamp(3rem, 7vw, 5.5rem); }
+.practice-hero .practice-lead { margin-top: 1.25rem; max-width: 44rem; font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.6; }
+.practice-hero .practice-byline { margin-top: .9rem; }
+.practice-byline, .practice-shell .practice-meta, .practice-caption, .practice-link, .practice-section-title, .practice-footer { font-family: var(--font-door-mono); font-size: .85rem; font-weight: 400; line-height: 1.6; }
+.practice-meta { color: var(--text-muted); }
+.practice-section { margin-top: clamp(3.5rem, 7vw, 6rem); scroll-margin-top: 8rem; }
+.practice-section-title { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 2rem; text-transform: uppercase; letter-spacing: .04em; }
+.practice-section-title::after { content: ''; height: 1px; background: var(--line-soft); flex: 1; }
+.practice-section-title h2 { font: inherit; letter-spacing: inherit; }
+.practice-drawings { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); gap: 2.5rem clamp(2rem, 7vw, 6rem); align-items: start; }
+.practice-drawings > :first-child { grid-row: span 2; }
+.practice-drawings > :first-child img { max-height: none; }
+.practice-drawings > :last-child { grid-column: 1 / -1; max-width: 30rem; }
+.practice-card { min-width: 0; }
+.practice-card > a { display: block; text-decoration: none; }
+.practice-card img { width: 100%; height: auto; max-height: 43rem; object-fit: contain; object-position: left bottom; transition: opacity .2s; }
+.practice-card a:hover img { opacity: .88; }
+.practice-card h3 { margin-top: 1rem; }
+.practice-card p { margin-top: .6rem; font-size: 1rem; line-height: 1.6; max-width: 37rem; }
+.practice-card .practice-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: .25rem; text-decoration: underline; }
+.practice-card .practice-meta { margin-top: .45rem; font-size: .8rem; }
+.practice-collages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem 4rem; align-items: start; }
+.practice-collages img { max-height: 34rem; }
+.practice-feature { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, .9fr); gap: 2.5rem; align-items: center; margin-bottom: 3.5rem; }
+.practice-feature p { margin-top: 1rem; }
+.practice-feature .practice-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; }
+.practice-feature h3 em { display: block; font-family: var(--font-door-serif); font-weight: 400; letter-spacing: 0; font-size: 1.25em; }
+.practice-interactive { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; }
+.practice-interactive .practice-section { min-width: 0; }
+.practice-interactive img { height: 26rem; object-fit: contain; object-position: left center; }
+.practice-about { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; padding-top: 2rem; border-top: 1px solid var(--line-soft); }
+.practice-about p + p { margin-top: 1rem; }
+.practice-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.25rem; }
+.practice-actions a, .practice-back { display: inline-flex; align-items: center; min-height: 44px; font: .85rem/1.5 var(--font-door-mono); text-decoration: underline; }
+.practice-back { margin-bottom: 1.5rem; }
+.practice-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem 6rem; border-top: 1px solid var(--line-soft); color: var(--text-muted); }
+.practice-footer a { min-height: 44px; }
+.practice-detail-hero { margin-bottom: 2.5rem; max-width: 65rem; }
+.practice-detail-hero h1 { font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
+.practice-detail-hero .practice-meta { margin-top: 1rem; }
+.practice-detail-hero .practice-lead { max-width: 44rem; margin-top: 1rem; }
+.practice-work-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.practice-story h2 { margin-bottom: 1.25rem; }
+.practice-story p + p { margin-top: 1.1rem; }
+.practice-story .practice-meta { margin-top: 1.5rem; }
+.practice-caption { display: block; color: var(--text-muted); margin-top: .8rem; }
+.practice-comparison { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line-soft); }
+.practice-comparison h2, .practice-process h2 { margin-bottom: 1.5rem; }
+.practice-compare-controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.5rem; }
+.practice-compare-controls button { min-height: 44px; padding: .65rem 1rem; border: 1px solid var(--text-ink); background: transparent; font: .85rem/1.5 var(--font-door-mono); cursor: pointer; }
+.practice-compare-controls button[aria-pressed='true'] { background: var(--text-ink); color: var(--bg-fog); }
+.practice-comparison figure { padding: 1rem; background: #ebebeb; }
+.practice-comparison figure[hidden] { display: none; }
+.practice-comparison figure img { max-height: 70svh; object-fit: contain; }
+.practice-comparison figcaption { margin: .75rem 0 0; }
+.practice-process { margin-top: 4rem; }
+.practice-process video { display: block; width: 100%; max-height: 75svh; background: #0a0a0a; }
+.practice-process details { margin-top: 1.5rem; border-block: 1px solid var(--line-soft); padding-block: .75rem; }
+.practice-process summary { cursor: pointer; padding-block: .5rem; min-height: 44px; }
+.practice-process details p { margin: .75rem 0 1.25rem; }
+.practice-sticker-intro { margin-bottom: 2rem; max-width: 46rem; }
+.practice-sticker-intro p { margin-top: 1rem; }
+.practice-stickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; align-items: start; }
+.practice-stickers img { height: 22rem; object-fit: contain; }
+.practice-stickers h3 { margin-top: 1.25rem; }
+.practice-stickers p { margin-top: .85rem; }
+.practice-stickers blockquote { margin: .85rem 0 0; font-family: var(--font-door-mono); font-size: .9rem; line-height: 1.6; }
+.practice-next { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line-soft); }
+.practice-book-preview { display: block; padding: clamp(.75rem, 2vw, 1.5rem); background: #0a0a0b; }
+.practice-book-preview img { display: block; width: 100%; height: auto; }
+.practice-lightbox { position: fixed; inset: 0; width: min(94vw, 100rem); max-width: calc(100% - 2rem); max-height: 94dvh; padding: 3.75rem 1rem 1rem; border: 0; background: #0a0a0b; color: white; }
+.practice-lightbox::backdrop { background: rgb(0 0 0 / .9); }
+.practice-lightbox form { position: absolute; right: .75rem; top: .5rem; }
+.practice-lightbox button { min-height: 44px; padding: .5rem 1rem; cursor: pointer; background: transparent; border: 1px solid #888; color: white; font: .9rem/1.5 var(--font-door-mono); }
+.practice-lightbox img { display: block; margin: auto; max-width: 100%; max-height: calc(94dvh - 5rem); width: auto; height: auto; object-fit: contain; }
+@media (max-width: 767px) {
+  .practice-shell, .practice-footer { width: calc(100% - 2rem); }
+  .practice-shell { padding-top: 5rem; }
+  .practice-drawings, .practice-collages, .practice-feature, .practice-interactive, .practice-about, .practice-work-body, .practice-stickers { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .practice-drawings > :first-child { grid-row: auto; }
+  .practice-section-title { margin-bottom: 1.5rem; font-size: .75rem; }
+  .practice-feature { margin-bottom: 3rem; }
+  .practice-card img, .practice-interactive img { height: auto; max-height: 34rem; object-position: center; }
+  .practice-about { gap: 1.25rem; }
+  .practice-footer { padding-bottom: 7rem; }
+  .practice-stickers img { height: auto; max-height: 27rem; }
+  .practice-lightbox { max-width: calc(100% - 1rem); padding-inline: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .practice-card img { transition: none; } }

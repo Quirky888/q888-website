@@ -1,0 +1,30 @@
+---
+import PracticeLayout from '../layouts/PracticeLayout.astro';
+import PracticeImage from '../components/PracticeImage.astro';
+---
+<PracticeLayout title="Огонёк — Le silence de l’oiseau · Q888" description="A photobook reworked by Q888 with cut-outs from Огонёк, found print and drawing. Made in 2026. Read the complete altered book online." image="/images/practice/ogonek-spread.webp">
+  <a class="practice-back" href="/selected-practice/#collages">Back to Selected Practice</a>
+  <header class="practice-detail-hero">
+    <h1>Огонёк —<br /><span lang="fr">Le silence de l’oiseau</span></h1>
+    <p class="practice-meta">2026 · Altered book · Collage, found print and drawing</p>
+    <p class="practice-lead">A found photobook becomes a meeting place for photographs, newspaper fragments and another voice.</p>
+    <div class="practice-actions"><a href="/ogonek-reader/">Open the book</a><a href="#book-story">Read the story</a></div>
+  </header>
+  <a class="practice-book-preview" href="/ogonek-reader/" aria-label="Open the complete Огонёк book reader">
+    <PracticeImage image="ogonek-spread" alt="A real spread from Огонёк: a deer beneath “С тревогой о завтрашнем”, beside a photographed hand with yellow drawn flowers." eager />
+  </a>
+  <p class="practice-caption">Two pages from the physical work. Open the reader to leaf through the complete book, zoom into pages and view the credits.</p>
+  <section class="practice-section practice-work-body" id="book-story" aria-labelledby="book-story-title">
+    <figure><PracticeImage image="ogonek-cover" alt="The cover of Le silence de l’oiseau with the red Огонёк magazine title added to it." zoom /><figcaption class="practice-caption">Огонёк — Le silence de l’oiseau · cover</figcaption></figure>
+    <div class="practice-story">
+      <h2 id="book-story-title">The story</h2>
+      <p>I found a copy of Le silence de l’oiseau in a small shop in Tbilisi. I was drawn to the black paper and the quietness of its photographs. The book became the base for a physical collage work.</p>
+      <p>I added cut-outs from Огонёк, a Soviet magazine from 1991, alongside other found printed material and my own drawing. Headlines, slogans and fragments of public language entered the space of the photographs. Some pages I left almost untouched.</p>
+      <p>The work was made in early 2026, before May, and photographed page by page later that year. The online reader follows the physical book. Its images were straightened for viewing; the artwork was not redrawn or reconstructed.</p>
+      <p>The original photographs, texts and printed fragments remain the work of their authors. They are silent collaborators within this book: kept, credited and read again.</p>
+      <p class="practice-meta">Base book: photographs by Anne-Sophie Costenoble, 2013; texts by Jean-François Spricigo, 2014. Found press includes Огонёк, 1991, issue № 10 (3320). Full source credits are preserved in the reader.</p>
+      <div class="practice-actions"><a href="/ogonek-reader/">Leaf through Огонёк</a><a href="/ogonek-reader/ogonek-q888.pdf" download>Download the book (PDF)</a></div>
+    </div>
+  </section>
+  <nav class="practice-next practice-actions" aria-label="Continue exploring"><a href="/selected-practice/handmade-nonsense/">Handmade Nonsense: sticker stories</a><a href="/selected-practice/">All selected works</a></nav>
+</PracticeLayout>

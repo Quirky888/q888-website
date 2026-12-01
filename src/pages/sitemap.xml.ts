@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { SITE_URL } from "../lib/siteIdentity";
+import { practiceWorks } from "../data/selectedPractice";
 
 export const prerender = true;
 
@@ -22,6 +23,8 @@ const staticRoutes = [
   "/prototype/",
   "/qbag/",
   "/research/",
+  "/selected-practice/",
+  "/ogonek/",
 ];
 
 function escapeXml(value: string) {
@@ -38,7 +41,8 @@ export async function GET() {
   const stickerRoutes = stickers
     .map(({ data }) => `/overpriced/${data.slug}/`)
     .sort();
-  const routes = [...new Set([...staticRoutes, ...stickerRoutes])];
+  const practiceRoutes = practiceWorks.map(work => `/selected-practice/${work.slug}/`);
+  const routes = [...new Set([...staticRoutes, ...stickerRoutes, ...practiceRoutes])];
 
   // CHOICE: Only canonical HTML pages belong here. Redirect aliases and PDFs stay out.
   const body = routes

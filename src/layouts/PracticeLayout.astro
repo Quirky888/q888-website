@@ -1,0 +1,54 @@
+---
+import Layout from './Layout.astro';
+import SlimNav from '../components/SlimNav.astro';
+import SubPageNav from '../components/SubPageNav.astro';
+import SystemMeta from '../components/SystemMeta.astro';
+import '../styles/practice.css';
+interface Props { title: string; description: string; image?: string; }
+const { title, description, image } = Astro.props;
+const meta = [
+  {field: 'practice', label: 'PRACTICE', value: 'Q888', width: 4},
+  {field: 'place', label: 'PLACE', value: 'EDINBURGH', width: 9},
+  {field: 'material', label: 'MATERIAL', value: 'MIXED', width: 5},
+];
+---
+<Layout title={title} description={description} image={image} canonicalPath={Astro.url.pathname} pageType="collection" displayFonts regularTextFont>
+  <SlimNav />
+  <SubPageNav />
+  <div class="practice-top-meta"><SystemMeta position="top" customItems={meta} /></div>
+  <main class="practice-shell" id="main-content"><slot /></main>
+  <footer class="practice-footer">
+    <span>Q888 · Alexander Sestakovs · Edinburgh</span>
+    <a href="mailto:hello@q888.space">hello@q888.space</a>
+  </footer>
+  <SystemMeta position="bottom" customItems={meta} />
+  <dialog class="practice-lightbox" aria-label="Enlarged artwork" data-practice-lightbox>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+    <img alt="" data-lightbox-image />
+  </dialog>
+  <script>
+    import { lockBodyScroll } from '../lib/bodyScrollLock';
+    const dialog = document.querySelector<HTMLDialogElement>('[data-practice-lightbox]');
+    const image = dialog?.querySelector<HTMLImageElement>('[data-lightbox-image]');
+    if (dialog && image) {
+      let release: (() => void) | undefined;
+      let opener: HTMLButtonElement | undefined;
+      document.querySelectorAll<HTMLButtonElement>('[data-artwork-zoom]').forEach(button => {
+        button.addEventListener('click', () => {
+          opener = button;
+          image.src = button.dataset.artworkZoom!;
+          image.alt = button.dataset.artworkAlt || '';
+          release = lockBodyScroll();
+          document.documentElement.classList.add('is-viewer-open');
+          dialog.showModal();
+        });
+      });
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', () => {
+        release?.();
+        document.documentElement.classList.remove('is-viewer-open');
+        opener?.focus({preventScroll:true});
+      });
+    }
+  </script>
+</Layout>

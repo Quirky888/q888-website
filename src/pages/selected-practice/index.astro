@@ -1,0 +1,51 @@
+---
+import PracticeLayout from '../../layouts/PracticeLayout.astro';
+import PracticeImage from '../../components/PracticeImage.astro';
+import PracticeCard from '../../components/PracticeCard.astro';
+import { practiceWorks } from '../../data/selectedPractice';
+const drawings = practiceWorks.filter(work => work.group === 'drawing');
+const collages = practiceWorks.filter(work => work.group === 'collage');
+const interactive = practiceWorks.filter(work => work.group === 'interactive');
+---
+<PracticeLayout title="Selected Practice — Q888" description="Drawings, handmade collages, Digital Ink and the Edinburgh Magical Map by Q888. Explore the stories, source photographs and recorded processes behind the work." image="/images/practice/self-portrait.webp">
+  <header class="practice-hero">
+    <h1>Selected Practice</h1>
+    <p class="practice-lead">Drawing, collage and imagined realities.</p>
+    <p class="practice-byline">Alexander Sestakovs · Edinburgh</p>
+    <nav class="practice-actions" aria-label="Practice sections">
+      <a href="#drawings">Drawings</a><a href="#collages">Collages & stickers</a><a href="#digital-ink">Digital Ink</a><a href="#map">Edinburgh map</a><a href="#biography">Biography & CV</a>
+    </nav>
+  </header>
+  <section class="practice-section" id="drawings" aria-labelledby="drawings-title">
+    <div class="practice-section-title"><h2 id="drawings-title">01 / Digital Drawings</h2></div>
+    <div class="practice-drawings">{drawings.map((work, index) => <PracticeCard work={work} eager={index === 0} />)}</div>
+  </section>
+  <section class="practice-section" id="collages" aria-labelledby="collages-title">
+    <div class="practice-section-title"><h2 id="collages-title">02 / Physical Collages & Stickers</h2></div>
+    <article class="practice-feature">
+      <a href="/ogonek/" aria-label="Explore Огонёк"><PracticeImage image="ogonek-spread" alt="Two pages of Огонёк: a deer under a Russian newspaper headline, beside a hand with yellow drawn flowers." /></a>
+      <div>
+        <h3>Огонёк — <em lang="fr">Le silence de l’oiseau</em></h3>
+        <p class="practice-meta">2026 · Altered book</p>
+        <p>A found photobook, reworked with magazine cut-outs and drawing. Forty photographed pages, with the complete book available to leaf through.</p>
+        <a class="practice-link" href="/ogonek/">Explore the book</a>
+      </div>
+    </article>
+    <div class="practice-collages">{collages.map(work => <PracticeCard work={work} />)}</div>
+  </section>
+  <div class="practice-interactive">
+    {interactive.map((work, index) => <section class="practice-section" id={index === 0 ? 'digital-ink' : 'map'} aria-labelledby={`${work.slug}-title`}>
+      <div class="practice-section-title"><h2 id={`${work.slug}-title`}>{index === 0 ? '03 / Digital Ink' : '04 / Edinburgh Magical Map'}</h2></div>
+      <PracticeCard work={work} />
+    </section>)}
+  </div>
+  <section class="practice-section practice-about" id="biography" aria-labelledby="biography-title">
+    <h2 id="biography-title">Artist CV<br />& Biography</h2>
+    <div>
+      <p>I am Alexander Sestakovs, working as Q888: a Latvian-born, Edinburgh-based multidisciplinary artist. I work with drawing, photography, found print and functioning digital interfaces.</p>
+      <p>A photograph can become the setting for another reality. Fragments from different places and periods can meet in a physical collage. With Digital Ink, the image itself becomes material for further creation, carrying an identity and a history into a new work.</p>
+      <p>The pages here bring together finished works, the materials they grew from and recordings of how they developed. Some meanings arrive during making; others appear when I return to the work.</p>
+      <div class="practice-actions"><a href="/bureaucracy/#earth">Read the artist CV</a><a href="/docs/Q888_Artist_CV_Earth.pdf" download>Download CV (PDF)</a><a href="mailto:hello@q888.space">Get in touch</a></div>
+    </div>
+  </section>
+</PracticeLayout>

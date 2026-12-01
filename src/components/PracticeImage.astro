@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import images from '../data/practiceImages.json';
+import type { PracticeImageId } from '../data/selectedPractice';
+interface Props { image: PracticeImageId; alt: string; eager?: boolean; zoom?: boolean; }
+const { image, alt, eager = false, zoom = false } = Astro.props;
+const media = images[image];
+---
+{zoom ? (
+  <button class="practice-image-button" type="button" data-artwork-zoom={media.src} data-artwork-alt={alt} aria-label={`Enlarge: ${alt}`}>
+    <Image {...media} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+    <span class="enlarge-label">Enlarge</span>
+  </button>
+) : <Image {...media} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />}
+<style>
+  img { display: block; width: 100%; height: auto; }
+  .practice-image-button { display: block; position: relative; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; color: inherit; }
+  .practice-image-button img { max-height: 78svh; object-fit: contain; }
+  .practice-image-button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .enlarge-label { position: absolute; bottom: .75rem; right: .75rem; padding: .5rem .75rem; background: #f5f5f5; color: #1a1a1a; font: .75rem/1.4 var(--font-door-mono); }
+</style>

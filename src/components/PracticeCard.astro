@@ -1,0 +1,16 @@
+---
+import PracticeImage from './PracticeImage.astro';
+import type { PracticeWork } from '../data/selectedPractice';
+interface Props { work: PracticeWork; eager?: boolean; }
+const { work, eager = false } = Astro.props;
+const href = `/selected-practice/${work.slug}/`;
+---
+<article class="practice-card">
+  <a href={href} aria-label={`Explore ${work.title}`}>
+    <PracticeImage image={work.image} alt={work.alt} eager={eager} />
+    <h3>{work.title}</h3>
+  </a>
+  <p class="practice-meta">{[work.year, work.medium].filter(Boolean).join(' · ')}</p>
+  <p>{work.summary}</p>
+  <a class="practice-link" href={href}>Story{work.video ? ' & process' : ' & details'}</a>
+</article>
