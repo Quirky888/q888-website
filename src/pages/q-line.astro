@@ -1,0 +1,362 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SlimNav from "../components/SlimNav.astro";
+import SubPageNav from "../components/SubPageNav.astro";
+import SystemMeta from "../components/SystemMeta.astro";
+import { home, hiddenStation, lines, stations, unmappedRoutes, type LabelSide } from "../data/qLine";
+import { cityMagic } from "../lib/qLineCity";
+import { houseMarkup, mushroomMarkup, turtleMarkup } from "../lib/qLineHouse";
+
+// The map must not fall behind the site: every public page is a station or is listed as unmapped.
+// Dynamic routes ([slug]) are covered by their parent station.
+// import.meta.glob leaves out the importing file itself, so this page is added by hand.
+const pageRoutes = [
+  "/q-line/",
+  ...Object.keys(import.meta.glob("/src/pages/**/*.astro"))
+    .map((file) => `${file.replace("/src/pages", "").replace(/\.astro$/, "").replace(/\/index$/, "")}/`)
+    .filter((route) => !route.includes("[")),
+];
+const mappedRoutes = new Set<string>([
+  home.href,
+  hiddenStation.href,
+  ...unmappedRoutes,
+  ...stations.flatMap((station) => (station.href ? [station.href.split("#")[0]] : [])),
+]);
+const unlisted = pageRoutes.filter((route) => !mappedRoutes.has(route));
+const missing = [...mappedRoutes].filter((route) => !pageRoutes.includes(route));
+if (unlisted.length || missing.length) {
+  throw new Error(
+    `Q-Line map is out of date (src/data/qLine.ts). ` +
+      (unlisted.length ? `Pages without a station: ${unlisted.join(", ")}. ` : "") +
+      (missing.length ? `Stations without a page: ${missing.join(", ")}.` : ""),
+  );
+}
+
+const lineById = new Map(lines.map((line) => [line.id, line]));
+const points = (path: [number, number][]) => path.map(([x, y]) => `${x},${y}`).join(" ");
+
+function labelAttrs(x: number, y: number, side: LabelSide) {
+  switch (side) {
+    case "r": return { x: x + 16, y: y + 4, anchor: "start" };
+    case "l": return { x: x - 16, y: y + 4, anchor: "end" };
+    case "a": return { x, y: y - 18, anchor: "middle" };
+    case "b": return { x, y: y + 24, anchor: "middle" };
+    default: return { x: x - 2, y: y + 24, anchor: "end" };
+  }
+}
+
+const mapStations = stations.map((station) => ({
+  ...station,
+  color: lineById.get(station.line)!.color,
+  text: labelAttrs(station.x, station.y, station.side),
+}));
+
+// The dotted approach: from the end of the Ink line to the door of the house.
+const [fromX, fromY] = hiddenStation.from;
+const houseDoorX = 110;
+const groundY = 488;
+const approach = `${fromX},${fromY} ${fromX - 30},${groundY} ${houseDoorX},${groundY}`;
+
+const magic = cityMagic();
+const metaStations = String(stations.length + 1);
+const current = stations.find((station) => station.current)!;
+// Track geometry for the route animation; the script rebuilds the graph from this.
+const graph = JSON.stringify({
+  lines: lines.map((line) => ({ id: line.id, paths: line.paths })),
+  stations: [
+    { id: home.id, x: home.x, y: home.y, href: home.href },
+    ...stations.map(({ id, x, y, href }) => ({ id, x, y, href: href?.split("#")[0] })),
+  ],
+  home: { x: home.x, y: home.y },
+  current: { x: current.x, y: current.y },
+});
+---
+
+<Layout
+  title="Q-Line — A Metro Map of q888.space"
+  description="Q-Line is a metro-style map of q888.space: four lines, every page a station, and a faint mythical Edinburgh underneath."
+  canonicalPath="/q-line/"
+  pageType="website"
+  mainEntityType="CreativeWork"
+  mainEntityName="Q-Line"
+  keywords={["Q888 site map", "Q-Line", "interactive metro map", "Edinburgh artist", "Q888"]}
+>
+  <SubPageNav />
+  <div class="hidden md:block"><SlimNav /></div>
+  <SystemMeta
+    position="top"
+    customItems={[
+      { field: "ql_lines", label: "LINES", value: String(lines.length).padStart(2, "0"), width: 2 },
+      { field: "ql_stations", label: "STATIONS", value: metaStations, width: 2 },
+      { field: "ql_unmapped", label: "UNMAPPED", value: "SOME", width: 4 },
+    ]}
+  />
+
+  <main class="qline">
+    <header class="ql-shell ql-hero">
+      <p class="ql-kicker">Q-LINE · SYSTEM MAP</p>
+      <h1>Q-Line</h1>
+      <p class="ql-intro">
+        This site, drawn as a metro. Four lines meet at Home. Follow one and get off wherever something looks interesting.
+        <span class="ql-intro-more">If you move along the tracks slowly, you may notice what the city underneath is made of.</span>
+      </p>
+    </header>
+
+    <section class="ql-shell ql-map-section" aria-label="Map">
+      <div class="ql-map" data-qline data-graph={graph}>
+        <svg class="ql-svg" viewBox="0 0 680 560" role="group" aria-label="Metro map of q888.space. The same stations are listed below the map.">
+          <defs>
+            <mask id="ql-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="680" height="560">
+              <rect x="0" y="0" width="680" height="560" fill="#000" />
+              <g data-ql-trail></g>
+            </mask>
+          </defs>
+
+          <rect class="ql-bg" x="0" y="0" width="680" height="560" rx="12" />
+          <ellipse class="ql-fog" cx="590" cy="520" rx="110" ry="24" />
+
+          <g class="ql-ghost" aria-hidden="true" set:html={magic} />
+          <g class="ql-city" aria-hidden="true" set:html={magic} />
+
+          <g transform="translate(0,30)">
+            {lines.map((line) => (
+              <g class="ql-line" style={`--c:${line.color}`}>
+                {line.paths.map((path) => <polyline class="ql-track" points={points(path)} />)}
+                {(line.buildingPaths ?? []).map((path) => <polyline class="ql-track ql-track-building" points={points(path)} />)}
+              </g>
+            ))}
+
+            <polyline class="ql-dotted" points={approach} />
+
+            {mapStations.map((station) => {
+              const content = (
+                <>
+                  <circle class="ql-hit" cx={station.x} cy={station.y} r="14" />
+                  <circle class="ql-ring" cx={station.x} cy={station.y} r="6" />
+                  <circle class="ql-dot" cx={station.x} cy={station.y} r="6" />
+                  <text class="ql-label" x={station.text.x} y={station.text.y} text-anchor={station.text.anchor}>{station.label ?? station.name}</text>
+                  {station.status === "building" && (
+                    <text class="ql-label ql-label-sub" x={station.text.x} y={station.text.y + 15} text-anchor={station.text.anchor}>under construction</text>
+                  )}
+                  {station.current && (
+                    <text class="ql-label ql-label-sub ql-label-here" x={station.text.x} y={station.text.y + 15} text-anchor={station.text.anchor}>you are here</text>
+                  )}
+                </>
+              );
+              return station.href && !station.current ? (
+                <a class="ql-station" style={`--c:${station.color}`} href={station.href} data-ql-id={station.id} data-ql-x={station.x} data-ql-y={station.y} data-ql-name={station.name} data-ql-note={station.note} aria-label={`${station.name}. ${station.note}`}>{content}</a>
+              ) : (
+                <g class:list={["ql-station", station.current ? "is-current is-here" : "is-building"]} style={`--c:${station.color}`} data-ql-id={station.id} data-ql-name={station.name} data-ql-note={station.note} role="img" aria-label={`${station.name}. ${station.note}`}>{content}</g>
+              );
+            })}
+
+            <a class="ql-station ql-home" href={home.href} data-ql-id={home.id} data-ql-x={home.x} data-ql-y={home.y} data-ql-name={home.name} data-ql-note={home.note} aria-label={`${home.name}. ${home.note}`}>
+              <circle class="ql-hit" cx={home.x} cy={home.y} r="16" />
+              <circle class="ql-home-ring" cx={home.x} cy={home.y} r="13" />
+              <circle class="ql-home-core" cx={home.x} cy={home.y} r="5" />
+              <text class="ql-label ql-label-home" x={home.x + 16} y={home.y + 26}>Home</text>
+            </a>
+
+            <g class="ql-route" data-ql-route aria-hidden="true">
+              <polyline class="ql-route-trail" points="" />
+              <circle class="ql-train" r="8" cx="-40" cy="-40" />
+              <g class="ql-mushroom" data-ql-mushroom transform="translate(-60,-60)" set:html={mushroomMarkup} />
+              <g class="ql-turtle" data-ql-turtle transform="translate(-60,-60)" set:html={turtleMarkup} />
+            </g>
+
+            {lines.map((line) => (
+              <g class="ql-badge" style={`--c:${line.color}`} aria-hidden="true">
+                <rect x={line.badge.x - line.badge.width / 2} y={line.badge.y + (line.id === "ink" ? 9 : -9)} width={line.badge.width} height="18" rx="9" />
+                <text x={line.badge.x} y={line.badge.y + (line.id === "ink" ? 22 : 4)} text-anchor="middle">{line.name.toUpperCase()}</text>
+              </g>
+            ))}
+
+            <g class="ql-house" data-ql-house tabindex="0" role="button" aria-label="A foggy house at the end of the dotted path. Open the door." transform="translate(-60,305) scale(0.5)">
+              <rect class="ql-hit" x="150" y="95" width="440" height="310" />
+              <g class="ql-house-art" set:html={houseMarkup} />
+            </g>
+            <text class="ql-fog-q" x="110" y="372" text-anchor="middle" aria-hidden="true">???</text>
+            <ellipse class="ql-fog" cx="70" cy="490" rx="110" ry="30" />
+          </g>
+        </svg>
+
+        <p class="ql-caption" data-ql-caption aria-live="polite" data-default="Move along a line. The map shows what is underneath.">Move along a line. The map shows what is underneath.</p>
+      </div>
+    </section>
+
+    <section class="ql-shell ql-list-section" aria-labelledby="ql-list-title">
+      <h2 id="ql-list-title" class="ql-list-title">All stations</h2>
+      <p class="ql-list-intro">The same map as a list, one line at a time. On a phone this is the map.</p>
+      <div class="ql-list-grid">
+        {lines.map((line) => (
+          <section class="ql-list-line" style={`--c:${line.color}`}>
+            <h3>{line.name}<span>{line.theme}</span></h3>
+            <ol>
+              {stations.filter((station) => station.line === line.id).map((station) => (
+                <li data-ql-id={station.id}>
+                  {station.current ? <span class="ql-building">{station.name}<em class="ql-here-note"> · you are here</em></span> : station.href ? <a href={station.href}>{station.name}</a> : <span class="ql-building">{station.name}<em> · under construction</em></span>}
+                  <small>{station.note}</small>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+
+      <!-- Phone only: the dotted path leaves the end of the Ink rail into fog. A hint, not a signpost. -->
+      <div class="ql-hint" data-ql-hint>
+        <svg class="ql-hint-svg" viewBox="0 0 340 150" role="group" aria-label="The end of the Ink line">
+          <polyline class="ql-dotted" points="3,0 3,92 40,130 205,130" />
+          <g class="ql-house" data-ql-hint-house tabindex="0" role="button" aria-label="A foggy house at the end of the dotted path. Open the door." transform="translate(45,-50) scale(0.5)">
+            <rect class="ql-hit" x="150" y="95" width="440" height="310" />
+            <g class="ql-house-art" set:html={houseMarkup} />
+          </g>
+          <text class="ql-fog-q" x="168" y="22" text-anchor="middle" aria-hidden="true">???</text>
+          <g class="ql-route" aria-hidden="true">
+            <g class="ql-mushroom" data-ql-mushroom transform="translate(-60,-60)" set:html={mushroomMarkup} />
+            <g class="ql-turtle" data-ql-turtle transform="translate(-60,-60)" set:html={turtleMarkup} />
+          </g>
+        </svg>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style is:global>
+  .qline {
+    --ql-ink: var(--text-ink, #1a1a1a);
+    --ql-muted: var(--text-muted, #666666);
+    --ql-bg: var(--bg-fog, #f5f5f5);
+    --ql-edge: var(--line-soft, #e0e0e0);
+    min-height: 100vh;
+    background: var(--ql-bg);
+    color: var(--ql-ink);
+    padding-bottom: 6rem;
+  }
+  .qline .ql-shell { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+  .qline .ql-hero { padding: clamp(7rem, 14vw, 11rem) 0 2.5rem; }
+  .qline .ql-kicker { font-family: var(--font-door-mono); font-size: 0.7rem; letter-spacing: 0.18em; color: var(--ql-muted); margin: 0; }
+  .qline h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(3.5rem, 11vw, 8rem); letter-spacing: -0.06em; line-height: 0.85; margin: 1.25rem 0 1.5rem; }
+  .qline .ql-intro { max-width: 40rem; font-size: 1.125rem; line-height: 1.65; color: var(--ql-muted); margin: 0; }
+
+  .qline .ql-map, .qline .ql-intro-more { display: none; }
+  .qline .ql-station:focus-visible, .qline .ql-house:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
+  .qline .ql-svg { display: block; width: 100%; max-width: 920px; height: auto; margin-inline: auto; touch-action: pan-y; }
+  .qline .ql-caption { max-width: 920px; margin-inline: auto; min-height: 3rem; margin-block: 0.75rem 0; font-size: 1rem; line-height: 1.5; color: var(--ql-muted); }
+
+  .qline .ql-bg { fill: #ecedf0; stroke: var(--ql-edge); }
+  .qline .ql-fog { fill: #fff; opacity: 0.5; pointer-events: none; }
+  .qline .ql-ghost { opacity: 0.1; pointer-events: none; }
+  .qline .ql-city { pointer-events: none; mask: url(#ql-reveal); }
+  .qline .ql-map.is-static .ql-city { mask: none; opacity: 0.4; }
+  .qline .ql-city-magic { stroke: #6e5f8a; opacity: 0.8; }
+  .qline .ql-city-bgstroke { stroke: #ecedf0; }
+  .qline .ql-city-dot { fill: #6e5f8a; stroke: none; }
+
+  .qline .ql-track { fill: none; stroke: var(--c); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+  .qline .ql-track-building { stroke-linecap: butt; stroke-dasharray: 9 7; }
+  .qline .ql-dotted { fill: none; stroke: #8a8f98; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 9; pointer-events: none; }
+  .qline .ql-hit { fill: transparent; }
+  .qline .ql-dot { fill: #fff; stroke: var(--c); stroke-width: 3; }
+  .qline .is-building .ql-dot { stroke-dasharray: 3 2; }
+  .qline .ql-station { cursor: pointer; outline: none; }
+  .qline .ql-dot, .qline .ql-ring { transform-box: fill-box; transform-origin: center; }
+  .qline .ql-dot { transition: transform 220ms ease, fill 220ms ease; }
+  .qline .ql-ring { fill: none; stroke: var(--c); stroke-width: 2; opacity: 0; pointer-events: none; }
+  .qline a.ql-station:hover .ql-dot, .qline a.ql-station:focus-visible .ql-dot { transform: scale(1.75); fill: var(--c); }
+  .qline a.ql-station:hover .ql-label, .qline a.ql-station:focus-visible .ql-label { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .qline a.ql-station:hover .ql-ring, .qline a.ql-station:focus-visible .ql-ring { opacity: 0.7; transform: scale(2.4); }
+  .qline .ql-station.is-current { cursor: default; }
+  .qline .ql-station.is-here .ql-dot { fill: var(--c); transform: scale(1.4); }
+  .qline .ql-label-here { fill: var(--ql-ink); }
+  .qline .ql-home.is-transfer .ql-home-ring { stroke-width: 5; }
+  .qline .ql-route { pointer-events: none; }
+  .qline .ql-route-trail { fill: none; stroke: var(--ql-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .qline .ql-train { fill: #fff; stroke: var(--ql-ink); stroke-width: 3; }
+  .qline .ql-turtle { fill: #fff; stroke: var(--ql-ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .qline .ql-mushroom { fill: #fff; stroke: var(--ql-ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .qline .ql-mushroom .ql-cap { fill: #f6d3e0; }
+  .qline .ql-mushroom .ql-spot { fill: #fff; stroke: none; }
+  .qline .ql-turtle-eye { fill: var(--ql-ink); stroke: none; }
+  .qline .ql-turtle-scute { fill: none; stroke-width: 1; }
+  .qline .ql-station.is-arrived .ql-dot { transform: scale(2.1); fill: var(--c); }
+  @keyframes ql-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.8); opacity: 0; } }
+  @keyframes ql-here { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(2.6); opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .qline a.ql-station:hover .ql-ring, .qline a.ql-station:focus-visible .ql-ring { animation: ql-ring 1.3s ease-out infinite; }
+    .qline .ql-station.is-here .ql-ring { animation: ql-here 2.4s ease-out infinite; }
+  }
+  .qline .ql-label { fill: var(--ql-ink); font-family: var(--font-door-mono); font-size: 12px; stroke: #ecedf0; stroke-width: 3; paint-order: stroke; }
+  .qline .ql-label-sub { fill: #8a6a00; font-size: 11px; }
+  .qline .ql-label-home { font-size: 13px; font-weight: 600; }
+  .qline .ql-home-ring { fill: #fff; stroke: var(--ql-ink); stroke-width: 3; }
+  .qline .ql-home-core { fill: var(--ql-ink); }
+  .qline .ql-badge rect { fill: var(--c); }
+  .qline .ql-badge text { fill: #fff; font-family: var(--font-door-mono); font-size: 11px; font-weight: 600; }
+
+  .qline .ql-house { cursor: pointer; outline: none; opacity: 0.55; transition: opacity 500ms ease; stroke: #6e5f8a; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .qline .ql-house:hover, .qline .ql-house:focus-visible, .qline .is-house-lit .ql-house { opacity: 1; }
+  .qline .ql-house .ql-hit { stroke: none; }
+  .qline .ql-win { fill: #fff; fill-opacity: 0.8; transition: fill 500ms ease; }
+  .qline .ql-house:hover .ql-win, .qline .ql-house:focus-visible .ql-win, .qline .is-house-lit .ql-win { fill: #ffe9a8; fill-opacity: 1; }
+  .qline .ql-cat { fill: #8e83a6; fill-opacity: 0.45; stroke: none; }
+  .qline .ql-spill, .qline .ql-lamp { opacity: 0; transition: opacity 500ms ease; }
+  .qline .ql-spill { fill: #ffe9a8; }
+  .qline .ql-lamp { fill: #ffe9a8; }
+  .qline .ql-house:hover .ql-spill, .qline .ql-house:focus-visible .ql-spill, .qline .is-house-lit .ql-spill { opacity: 0.55; }
+  .qline .ql-house:hover .ql-lamp, .qline .ql-house:focus-visible .ql-lamp, .qline .is-house-lit .ql-lamp { opacity: 1; }
+  .qline .ql-house-text { fill: #6e5f8a; stroke: none; font-family: var(--font-door-mono); font-size: 11px; }
+  .qline .ql-fog-q { fill: #8a8f98; font-family: var(--font-door-mono); font-size: 12px; opacity: 0.6; pointer-events: none; transition: opacity 400ms ease; }
+  .qline .is-house-lit .ql-fog-q { opacity: 0; }
+  .qline .ql-hint { display: block; max-width: 26rem; margin-top: 0.25rem; }
+  .qline .ql-hint-svg { display: block; width: 100%; height: auto; }
+  .qline .ql-hint .ql-house { opacity: 0.35; }
+  .qline .ql-hint .ql-fog-q { opacity: 0.5; }
+  @keyframes ql-up { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-16px); opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) { .qline .ql-bub { animation: ql-up 3.2s linear infinite; } }
+
+  .qline .ql-list-section { padding-top: 3.5rem; }
+  .qline .ql-list-title { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -0.03em; margin: 0 0 0.5rem; }
+  .qline .ql-list-intro { color: var(--ql-muted); margin: 0 0 2rem; line-height: 1.6; }
+  .qline .ql-list-grid { display: grid; gap: 2.5rem 3rem; grid-template-columns: minmax(0, 1fr); }
+  .qline .ql-list-line h3 { display: flex; flex-direction: column; gap: 0.15rem; font-family: "Space Grotesk", sans-serif; font-size: 1.35rem; margin: 0 0 1rem; }
+  .qline .ql-list-line h3 span { font-family: var(--font-door-mono); font-size: 0.75rem; font-weight: 400; color: var(--ql-muted); }
+  .qline .ql-list-line ol { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 6px solid var(--c); border-radius: 3px; }
+  .qline .ql-list-line li { position: relative; display: flex; flex-direction: column; padding: 0 0 0.6rem; }
+  .qline .ql-list-line li::before { content: ""; position: absolute; left: calc(-1.5rem - 9px); top: 17px; width: 8px; height: 8px; border: 3px solid var(--c); border-radius: 50%; background: #fff; }
+  .qline .ql-here-note { font-weight: 400; font-style: normal; color: var(--ql-muted); }
+  .qline .ql-list-line a, .qline .ql-building { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-size: 1rem; font-weight: 600; color: var(--ql-ink); text-decoration: none; }
+  .qline .ql-list-line a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .qline .ql-list-line a:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
+  .qline .ql-building { color: var(--ql-muted); }
+  .qline .ql-building em { font-weight: 400; font-style: normal; }
+  .qline .ql-list-line small { font-size: 0.875rem; line-height: 1.5; color: var(--ql-muted); }
+
+  @media (min-width: 768px) {
+    .qline .ql-map { display: block; }
+    .qline .ql-intro-more { display: inline; }
+    .qline .ql-hint { display: none; }
+    .qline .ql-list-intro { display: none; }
+    .qline .ql-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1100px) {
+    .qline .ql-list-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  import { destroyQLine, initQLine } from "../scripts/qLine";
+
+  function start() {
+    initQLine();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+
+  document.addEventListener("astro:page-load", start);
+  document.addEventListener("astro:before-swap", destroyQLine);
+</script>

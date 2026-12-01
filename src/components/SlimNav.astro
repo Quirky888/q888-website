@@ -6,6 +6,7 @@ const navLinks = [
   { label: "Bureaucracy", href: "/bureaucracy/" },
   { label: "Contact", href: "/#contact" },
 ];
+const onMap = Astro.url.pathname === "/q-line/";
 ---
 
 <nav class="slim-nav" data-slim-nav aria-label="Primary navigation">
@@ -35,6 +36,21 @@ const navLinks = [
       {navLinks.map((link) => (
         <a href={link.href} class="slim-link" data-scroll>{link.label}</a>
       ))}
+      <a
+        href="/q-line/"
+        class="slim-link slim-map"
+        aria-label="Q-Line, a metro map of this site"
+        aria-current={onMap ? "page" : undefined}
+        title="Q-Line"
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="17" height="17" rx="3" />
+          <path d="M5 14h4l2-5h4" />
+          <circle cx="5" cy="14" r="1.4" fill="var(--bg-fog)" />
+          <circle cx="15" cy="9" r="1.4" fill="var(--bg-fog)" />
+        </svg>
+        <span class="slim-map-label">Q-Line</span>
+      </a>
     </div>
   </div>
 </nav>
@@ -336,6 +352,32 @@ const navLinks = [
 
   .slim-link:hover {
     color: var(--text-ink);
+  }
+
+  /* The map icon sits after Contact: a small square with a metro line in it. */
+  .slim-map {
+    gap: 0.5rem;
+  }
+
+  .slim-map svg {
+    flex: none;
+    display: block;
+  }
+
+  .slim-map[aria-current="page"] {
+    color: var(--text-ink);
+  }
+
+  @media (min-width: 768px) {
+    .slim-map {
+      display: inline-flex;
+      align-items: center;
+      margin-block: -0.15rem;
+    }
+
+    .slim-map-label {
+      display: none;
+    }
   }
 
   .slim-link:active,

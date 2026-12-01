@@ -21,6 +21,7 @@ const staticRoutes = [
   "/privacy/",
   "/terms/",
   "/prototype/",
+  "/q-line/",
   "/qbag/",
   "/research/",
   "/selected-practice/",

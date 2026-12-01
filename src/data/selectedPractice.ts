@@ -113,7 +113,7 @@ export const practiceWorks: PracticeWork[] = [
     slug: 'special-delivery', title: 'Special Delivery', group: 'collage', image: 'special-delivery',
     object: 'special-delivery-object', widthCm: 14.8,
     alt: 'Two X-ray figures kissing, overlaid with a red service slogan, yellow Russian text about nuclear equipment and a Royal Mail logo.',
-    medium: 'Physical collage, magazine and leaflet cut-outs', dimensions: 'A5 · 21 × 14.8 cm',
+    year: '2026', medium: 'Physical collage, magazine and leaflet cut-outs', dimensions: 'A5 · 21 × 14.8 cm',
     summary: 'An X-ray kiss, delivered with nuclear automation equipment.',
     story: [
       'Two X-ray figures kiss. A Royal Mail leaflet promises “To deliver a better all-round service”.',
