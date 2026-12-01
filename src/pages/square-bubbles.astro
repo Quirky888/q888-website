@@ -1,0 +1,412 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Square Bubbles — under construction"
+  description="Square Bubbles: a world of independent realities, still being built."
+  canonicalPath="/square-bubbles/"
+  pageType="website"
+  noindex={true}
+  displayFonts={true}
+>
+  <main class="sb">
+    <canvas class="sb__canvas" id="sb-canvas" role="img" aria-label="A translucent square bubble, slowly turning, with smaller bubbles inside it. It is drawn in two, three, and more dimensions in turn."></canvas>
+
+    <nav class="sb__nav" aria-label="Leave this page">
+      <div class="sb__nav-links">
+        <a href="/">Home</a>
+        <a class="sb__map" href="/q-line/#from-square-bubbles" aria-label="Q-Line, the metro map of this site" title="Q-Line">
+          <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="17" height="17" rx="3" />
+            <path d="M5 14h4l2-5h4" />
+            <circle cx="5" cy="14" r="1.4" fill="#0a0a0b" />
+            <circle cx="15" cy="9" r="1.4" fill="#0a0a0b" />
+          </svg>
+        </a>
+      </div>
+      <span class="sb__code" aria-hidden="true">SB–001</span>
+    </nav>
+
+    <div class="sb__copy">
+      <div>
+        <h1 class="sb__title">Square <em>Bubbles</em><span class="sb__mark" aria-hidden="true"></span></h1>
+        <p class="sb__status">Under construction<span class="sb__dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+        <p class="sb__note">The world already exists. We are currently building a way to visit it.</p>
+      </div>
+      <p class="sb__meta">
+        <span class="sb__dot" aria-hidden="true"></span>Membrane <b>stable</b><br />
+        <span aria-hidden="true">Dimensions <b id="sb-dim">3.00</b><br /></span>
+        Opening date <b>subject to mutual agreement</b>
+      </p>
+    </div>
+  </main>
+</Layout>
+
+<script is:inline>
+  (function () {
+    var cv = document.getElementById("sb-canvas");
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d");
+    var dimEl = document.getElementById("sb-dim");
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W, H, dpr;
+
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    size();
+    window.addEventListener("resize", function () { size(); if (reduce) frame(); });
+
+    // Which dimension are we looking at? 3 is how we usually see them, so it lasts longest.
+    function ease(x) { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }
+    var stops = [3, 4, 5, 6, 3, 2, 3], HOLD = 7, MOVE = 6, CYC = HOLD + MOVE;
+    function autoDim(t) {
+      var u = t % ((stops.length - 1) * CYC), i = Math.floor(u / CYC), r = u - i * CYC;
+      if (r < HOLD) return stops[i];
+      return stops[i] + (stops[i + 1] - stops[i]) * ease((r - HOLD) / MOVE);
+    }
+
+    // The visitor can tilt the view a little. They cannot steer the bubble.
+    var px = 0, py = 0, tx = 0, ty = 0;
+    window.addEventListener("pointermove", function (e) {
+      tx = e.clientX / window.innerWidth - 0.5;
+      ty = e.clientY / window.innerHeight - 0.5;
+    });
+
+    var NMAX = 6, DW = 4.4, CAM = 4;
+    var RW = [];
+    for (var i = 0; i < NMAX; i++) { RW[i] = []; for (var j = 0; j < NMAX; j++) RW[i][j] = 0.035 + 0.028 * ((i * 7 + j * 3) % 5); }
+
+    // Worlds inside worlds. The innermost one is dashed: not finished yet.
+    var layers = [
+      { k: 1,     a: 0.42, ph: 0,   glow: true, faces: 0.05 },
+      { k: 0.62,  a: 0.34, ph: 2.1, faces: 0.035 },
+      { k: 0.384, a: 0.26, ph: 4.3 },
+      { k: 0.238, a: 0.60, ph: 1.2, dashed: true }
+    ];
+
+    // Buffers are reused every frame.
+    var VX = new Float64Array(64), VY = new Float64Array(64), vec = new Float64Array(NMAX);
+    var CS = [];
+    for (i = 0; i < NMAX; i++) { CS[i] = []; for (j = 0; j < NMAX; j++) CS[i][j] = [1, 0]; }
+
+    function roundQuad(ax, ay, bx, by, cx, cy, dx, dy, r) {
+      ctx.moveTo((ax + bx) / 2, (ay + by) / 2);
+      ctx.arcTo(bx, by, cx, cy, r); ctx.arcTo(cx, cy, dx, dy, r);
+      ctx.arcTo(dx, dy, ax, ay, r); ctx.arcTo(ax, ay, bx, by, r);
+      ctx.closePath();
+    }
+
+    function drawLayer(L, t, n, s, dEff, S, cx, cy, yC, yS, pC, pS) {
+      var cnt = 1 << n, a, b, k, m;
+      for (a = 0; a < n; a++) for (b = a + 1; b < n; b++) {
+        var ang = (t * RW[a][b] + L.ph * (1 + a * 0.3)) * Math.min(s[a], s[b]);
+        CS[a][b][0] = Math.cos(ang); CS[a][b][1] = Math.sin(ang);
+      }
+      for (var v = 0; v < cnt; v++) {
+        for (k = 0; k < NMAX; k++) vec[k] = k < n ? ((v >> k) & 1 ? 0.5 : -0.5) * s[k] * L.k : 0;
+        for (a = 0; a < n; a++) for (b = a + 1; b < n; b++) {
+          if (s[a] < 0.001 || s[b] < 0.001) continue;
+          var c = CS[a][b][0], sn = CS[a][b][1], va = vec[a], vb = vec[b];
+          vec[a] = va * c - vb * sn; vec[b] = va * sn + vb * c;
+        }
+        // 6D -> 5D -> 4D -> 3D by perspective
+        for (k = n - 1; k >= 3; k--) { var f = DW / (DW - vec[k] / L.k); for (m = 0; m < k; m++) vec[m] *= f; }
+        var x = vec[0], y = vec[1], z = vec[2];
+        var x1 = x * yC + z * yS, z1 = -x * yS + z * yC;
+        var y1 = y * pC - z1 * pS, z2 = y * pS + z1 * pC;
+        var q = CAM / (CAM - z2);
+        VX[v] = cx + x1 * S * q; VY[v] = cy + y1 * S * q;
+      }
+      var dup = Math.pow(2, -(n - dEff));
+      var aLine = Math.min(1, L.a * dup * (n > 3 ? 1.15 : 1));
+      var rgb = "237,235,229";
+      var soft = 1 - ease((dEff - 3.3) / 0.7); // soft corners in 2D/3D, crisp lines higher up
+      ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.lineWidth = 1;
+      ctx.setLineDash(L.dashed ? [3, 5] : []);
+
+      if (soft > 0.02 && n <= 4) {
+        ctx.beginPath();
+        for (a = 0; a < n; a++) for (b = a + 1; b < n; b++) {
+          if (s[b] < 0.02) continue;
+          for (var i0 = 0; i0 < cnt; i0++) {
+            if ((i0 >> a) & 1 || (i0 >> b) & 1) continue;
+            var A = i0, B = i0 | (1 << a), C = B | (1 << b), D = i0 | (1 << b);
+            var l1 = Math.hypot(VX[B] - VX[A], VY[B] - VY[A]), l2 = Math.hypot(VX[D] - VX[A], VY[D] - VY[A]);
+            var cr = Math.abs((VX[B] - VX[A]) * (VY[D] - VY[A]) - (VY[B] - VY[A]) * (VX[D] - VX[A]));
+            var thick = cr / Math.max(l1, l2, 1e-6); // an edge-on face must not get a big radius
+            var r = Math.min(Math.min(l1, l2) * (n <= 2 ? 0.2 : 0.11) * soft, thick * 0.4);
+            if (r < 0.5) { ctx.moveTo(VX[A], VY[A]); ctx.lineTo(VX[B], VY[B]); ctx.lineTo(VX[C], VY[C]); ctx.lineTo(VX[D], VY[D]); ctx.closePath(); }
+            else roundQuad(VX[A], VY[A], VX[B], VY[B], VX[C], VY[C], VX[D], VY[D], r);
+          }
+        }
+        if (L.faces && n <= 3) { ctx.fillStyle = "rgba(190,175,240," + (L.faces * dup * 2.4) + ")"; ctx.fill(); }
+        ctx.strokeStyle = "rgba(" + rgb + "," + Math.min(1, aLine / (n - 1)) + ")";
+        if (L.glow && n <= 3) { ctx.shadowColor = "rgba(166,150,226,.4)"; ctx.shadowBlur = 12; }
+        ctx.stroke(); ctx.shadowBlur = 0;
+      } else {
+        ctx.beginPath();
+        for (var i1 = 0; i1 < cnt; i1++) for (var bb = 0; bb < n; bb++) {
+          if ((i1 >> bb) & 1 || s[bb] < 0.004) continue;
+          var j1 = i1 | (1 << bb); ctx.moveTo(VX[i1], VY[i1]); ctx.lineTo(VX[j1], VY[j1]);
+        }
+        ctx.strokeStyle = "rgba(" + rgb + "," + aLine + ")"; ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    var last = performance.now(), T = 0, d = 3;
+    function frame() {
+      var now = performance.now();
+      var dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!reduce) T += dt;
+      var target = reduce ? 3 : autoDim(T);
+      d += (target - d) * (1 - Math.exp(-dt * 6));
+      px += (tx - px) * (1 - Math.exp(-dt * 2)); py += (ty - py) * (1 - Math.exp(-dt * 2));
+      if (dimEl) dimEl.textContent = d.toFixed(2);
+
+      var n = Math.max(2, Math.min(NMAX, Math.ceil(d - 1e-3)));
+      var s = [], dEff = 2, k;
+      for (k = 0; k < NMAX; k++) s[k] = k < 2 ? 1 : ease(d - k);
+      for (k = 2; k < NMAX; k++) dEff += s[k];
+      var breathe = 1 + 0.018 * Math.sin(T * 0.55);
+      var S = Math.min(W, H) * (W < 640 ? 0.46 : 0.31) * breathe * (1 - 0.11 * Math.max(0, dEff - 3));
+      var cx = W / 2, cy = H * 0.43;
+      var yaw = px * 0.9 + 0.35, pit = py * 0.7 - 0.25;
+      var yC = Math.cos(yaw), yS = Math.sin(yaw), pC = Math.cos(pit), pS = Math.sin(pit);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      for (var li = 0; li < layers.length; li++) drawLayer(layers[li], T, n, s, dEff, S, cx, cy, yC, yS, pC, pS);
+      ctx.globalCompositeOperation = "source-over";
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+</script>
+
+<style>
+  :global(html),
+  :global(body) {
+    background: #0a0a0b;
+  }
+
+  .sb {
+    --sb-ink: #edebe5;
+    --sb-muted: #98958c;
+    --sb-line: rgb(237 235 229 / 34%);
+    --sb-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sb-display: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
+    --sb-serif: "Instrument Serif", Georgia, serif;
+    --sb-gutter: clamp(1.25rem, 4vw, 3.5rem);
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    color: var(--sb-ink);
+    background:
+      radial-gradient(55% 50% at 50% 43%, rgb(166 150 226 / 10%), transparent 72%),
+      radial-gradient(40% 40% at 18% 88%, rgb(237 235 229 / 4%), transparent 70%),
+      #0a0a0b;
+  }
+
+  .sb__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sb__nav {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    padding: 1.4rem var(--sb-gutter);
+    font: 11px/1 var(--sb-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .sb__nav-links {
+    display: flex;
+    gap: 1.6rem;
+  }
+
+  .sb__nav a {
+    padding: 0.7rem 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--sb-muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.3s, border-color 0.3s;
+  }
+
+  .sb__map {
+    min-width: 44px;
+  }
+
+  .sb__nav a:hover,
+  .sb__nav a:focus-visible {
+    color: var(--sb-ink);
+    border-color: var(--sb-line);
+    outline: none;
+  }
+
+  .sb__code {
+    padding: 0.7rem 0;
+    color: var(--sb-muted);
+  }
+
+  .sb__copy {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 0 var(--sb-gutter) max(2.6rem, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+
+  .sb__title {
+    margin: 0;
+    font: 650 clamp(3.2rem, 9vw, 8.2rem) / 0.98 var(--sb-display);
+    letter-spacing: -0.04em;
+  }
+
+  /* A tiny square bubble where a trademark sign would stand. */
+  .sb__mark {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.2em;
+    height: 0.2em;
+    margin: 0.14em 0 0 0.08em;
+    vertical-align: top;
+    border: 0.028em solid currentColor;
+    border-radius: 30%;
+  }
+
+  .sb__title em {
+    font: italic 400 1em/1 var(--sb-serif);
+    letter-spacing: -0.01em;
+  }
+
+  /* Same bold face as "Square", in the pale violet of the membrane. It breathes slowly, like the bubble. */
+  .sb__status {
+    margin: 0.55rem 0 0;
+    font: 650 clamp(1.5rem, 3.6vw, 3rem) / 1.05 var(--sb-display);
+    letter-spacing: -0.025em;
+    color: #c9bfef;
+    animation: sb-breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes sb-breathe {
+    0%,
+    100% {
+      opacity: 0.62;
+    }
+
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .sb__note {
+    max-width: 36ch;
+    margin: 0.9rem 0 0;
+    color: var(--sb-muted);
+    font: 400 clamp(0.95rem, 1.3vw, 1.1rem) / 1.5 var(--sb-display);
+  }
+
+  @media (min-width: 900px) {
+    .sb__note {
+      max-width: none;
+      white-space: nowrap;
+    }
+  }
+
+  /* Three dots that come and go: work in progress. */
+  .sb__dots i {
+    font-style: normal;
+    animation: sb-dot 1.8s ease-in-out infinite;
+  }
+
+  .sb__dots i:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+
+  .sb__dots i:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes sb-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.15;
+    }
+
+    30% {
+      opacity: 1;
+    }
+  }
+
+  .sb__meta {
+    margin: 0;
+    font: 11px/1.9 var(--sb-mono);
+    letter-spacing: 0.08em;
+    color: var(--sb-muted);
+    text-align: right;
+  }
+
+  .sb__meta b {
+    font-weight: 400;
+    color: var(--sb-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sb__dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 0.5em;
+    border-radius: 2px;
+    background: var(--sb-ink);
+    animation: sb-pulse 3.6s ease-in-out infinite;
+  }
+
+  @keyframes sb-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .sb__code {
+      display: none;
+    }
+
+    .sb__meta {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb__dot,
+    .sb__status,
+    .sb__dots i {
+      animation: none;
+    }
+  }
+</style>

@@ -11,6 +11,8 @@ const SPEED = 300; // map units per second
 const DWELL = 90; // a short stop at the interchange, in map units
 const WALK_SPEED = 60; // map units per second, for the turtle and its mushroom
 const FOLLOW_GAP = 46; // how far behind the turtle the mushroom walks, in map units
+const CAR_SPEED = 26; // map units per second: the little car on the dashed road is slow on purpose
+const BUMPS = 5; // bumps on the road to a station that is still being built
 
 type Pt = [number, number];
 interface GraphData {
@@ -18,6 +20,8 @@ interface GraphData {
   stations: { id: string; x: number; y: number; href?: string }[];
   home: { x: number; y: number };
   current: { x: number; y: number };
+  /** Dashed roads that end at a station with a page: the train stops at the first point, a car drives on. */
+  spurs?: { id: string; path: Pt[] }[];
 }
 
 let cleanup: (() => void) | null = null;
@@ -308,6 +312,7 @@ export function initQLine() {
   const train = routeLayer?.querySelector<SVGCircleElement>(".ql-train");
   const homeStation = svg.querySelector<SVGElement>(".ql-home");
   const turtle = routeLayer?.querySelector<SVGGElement>("[data-ql-turtle]");
+  const car = routeLayer?.querySelector<SVGGElement>("[data-ql-car]");
   let origin: Pt = graphData ? [graphData.current.x, graphData.current.y] : [0, 0];
   let riding = false;
   const hint = document.querySelector<HTMLElement>("[data-ql-hint]");
@@ -362,7 +367,9 @@ export function initQLine() {
       note.setAttribute("x", label.getAttribute("x") ?? "0");
       // Under the label, unless the label is above the station: then above it, so it never sits on the track.
       const labelY = Number(label.getAttribute("y") ?? 0);
-      note.setAttribute("y", String(labelY < station.y ? labelY - 15 : labelY + 15));
+      // A building station already has "under construction" on the first line: take the next one.
+      const lines = 1 + element.querySelectorAll(".ql-label-sub:not(.ql-label-here)").length;
+      note.setAttribute("y", String(labelY < station.y ? labelY - 15 * lines : labelY + 15 * lines));
       const anchor = label.getAttribute("text-anchor");
       if (anchor) note.setAttribute("text-anchor", anchor);
       note.textContent = "you are here";
@@ -425,8 +432,60 @@ export function initQLine() {
     requestAnimationFrame(step);
   }
 
+  const spurTo = (id: string) => graphData?.spurs?.find((spur) => spur.id === id);
+
+  // A small car on a dashed road: very slow, and it jolts. It slows at every bump, hops a little and tilts.
+  function drive(path: Pt[], onArrive: () => void) {
+    if (!car) return onArrive();
+    const cumulative = [0];
+    for (let i = 1; i < path.length; i++) cumulative.push(cumulative[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+    const length = cumulative[cumulative.length - 1];
+    const duration = (length / CAR_SPEED) * 1000;
+    const startedAt = performance.now();
+
+    function step(now: number) {
+      if (stop.signal.aborted) return;
+      const t = Math.min(1, (now - startedAt) / duration);
+      const phase = 2 * Math.PI * BUMPS * t;
+      const d = Math.min(1, Math.max(0, t + 0.022 * Math.sin(phase))) * length; // speed dips at each bump
+      let i = 1;
+      while (i < cumulative.length - 1 && cumulative[i] < d) i++;
+      const span = cumulative[i] - cumulative[i - 1] || 1;
+      const f = Math.min(1, Math.max(0, (d - cumulative[i - 1]) / span));
+      const x = path[i - 1][0] + (path[i][0] - path[i - 1][0]) * f;
+      const y = path[i - 1][1] + (path[i][1] - path[i - 1][1]) * f;
+      const facing = path[i][0] >= path[i - 1][0] ? 1 : -1;
+      const hop = Math.abs(Math.sin(phase / 2)) * 1.8;
+      const tilt = Math.cos(phase) * 4;
+      car!.setAttribute("transform", `translate(${x.toFixed(1)},${(y - 4 - hop).toFixed(1)}) rotate(${(tilt * facing).toFixed(1)}) scale(${facing * 1.3},1.3)`);
+      if (t < 1) requestAnimationFrame(step);
+      else timers.push(window.setTimeout(onArrive, 350));
+    }
+    requestAnimationFrame(step);
+  }
+
+  // The visitor stands at the end of a dashed road (they came from that page): before the train can take them
+  // anywhere, the car drives back to the junction. `from` is where the rails start, `leave` runs the drive first.
+  function railStart(): { from: Pt; leave: (next: () => void) => void } {
+    const spur = graphData?.spurs?.find((item) => key(item.path[item.path.length - 1]) === key(origin));
+    if (!spur || reduceMotion) return { from: origin, leave: (next) => next() };
+    const joint = spur.path[0];
+    return {
+      from: joint,
+      leave: (next) => {
+        riding = true;
+        say("Back to Research first. Mind the bumps.");
+        drive([...spur.path].reverse(), () => {
+          origin = joint;
+          next();
+        });
+      },
+    };
+  }
+
   function resetRoute() {
     riding = false;
+    car?.setAttribute("transform", "translate(-60,-60)");
     turtle?.setAttribute("transform", "translate(-60,-60)");
     mushroom?.setAttribute("transform", "translate(-60,-60)");
     root!.classList.remove("is-house-lit");
@@ -504,26 +563,55 @@ export function initQLine() {
             event.preventDefault();
             if (riding) return;
             const toTop = () => window.scrollY > 80 && window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-            const trip = reduceMotion || station.classList.contains("is-here") ? null : shortestRoute(graph, origin, target);
+            const start = railStart();
+            const trip = reduceMotion || station.classList.contains("is-here") ? null : shortestRoute(graph, start.from, target);
             if (!trip || trip.length < 2) {
               markHere("q-line");
               toTop();
               return;
             }
-            ride(trip, station, () => {
-              markHere("q-line");
-              toTop();
-              timers.push(window.setTimeout(resetRoute, 900));
-            });
+            start.leave(() =>
+              ride(trip, station, () => {
+                markHere("q-line");
+                toTop();
+                timers.push(window.setTimeout(resetRoute, 900));
+              }),
+            );
             return;
           }
 
           if (reduceMotion) return;
-          const route = shortestRoute(graph, origin, target);
+
+          // A station at the end of a dashed road: the train goes to the junction, a small car drives the rest.
+          const spur = spurTo(station.dataset.qlId ?? "");
+          if (spur) {
+            const joint = spur.path[0];
+            if (key(origin) === key(target)) return; // already here: a plain link
+            const rail = key(origin) === key(joint) ? [joint] : shortestRoute(graph, origin, joint);
+            if (!rail) return;
+            event.preventDefault();
+            if (riding) return;
+            riding = true;
+            const jointEl = svg.querySelector(`a.ql-station[data-ql-x="${joint[0]}"][data-ql-y="${joint[1]}"]`) ?? svg;
+            const open = () => window.location.assign(station.getAttribute("href") ?? "/");
+            const go = () => {
+              say("Research, then a bumpy little drive.");
+              drive(spur.path, () => {
+                station.classList.add("is-arrived");
+                timers.push(window.setTimeout(open, 450));
+              });
+            };
+            if (rail.length < 2) go();
+            else ride(rail, jointEl, () => timers.push(window.setTimeout(go, 300)));
+            return;
+          }
+
+          const start = railStart();
+          const route = shortestRoute(graph, start.from, target);
           if (!route || route.length < 2) return;
           event.preventDefault();
           if (riding) return;
-          ride(route, station, () => window.location.assign(station.getAttribute("href") ?? "/"));
+          start.leave(() => ride(route, station, () => window.location.assign(station.getAttribute("href") ?? "/")));
         },
         on,
       );
@@ -551,11 +639,14 @@ export function initQLine() {
       const open = () => window.location.assign(hiddenStation.href);
       const dotted = svg.querySelector<SVGPolylineElement>(".ql-dotted")?.getAttribute("points") ?? "";
       const approach = dotted.split(" ").map((pair) => pair.split(",").map(Number) as Pt).filter((p) => p.length === 2 && !p.some(Number.isNaN));
-      const route = graph ? shortestRoute(graph, origin, hiddenStation.from) : null;
+      const start = railStart();
+      const route = graph ? shortestRoute(graph, start.from, hiddenStation.from) : null;
       if (reduceMotion || !route || route.length < 2 || approach.length < 2 || !turtle) return open();
       const terms = svg.querySelector(`a.ql-station[data-ql-x="${hiddenStation.from[0]}"][data-ql-y="${hiddenStation.from[1]}"]`) ?? svg;
-      say("Terms, then a short walk.");
-      ride(route, terms, () => crawl(approach, turtle, mushroom, root, open));
+      start.leave(() => {
+        say("Terms, then a short walk.");
+        ride(route, terms, () => crawl(approach, turtle, mushroom, root, open));
+      });
     };
     house.addEventListener("pointerenter", light, on);
     house.addEventListener("focus", light, on);

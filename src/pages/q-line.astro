@@ -89,6 +89,15 @@ const conditions = [
   ["Death and onward travel", 'Death does not automatically terminate your journey. Passengers wishing to continue beyond this point are advised to consult the <a href="/afterlife/">Afterlife Contract</a>.'],
 ];
 const current = stations.find((station) => station.current)!;
+// A dashed stretch that ends at a station with a page is a spur: the train stops at its start,
+// and a small car drives the rest. Each entry is the whole dashed polyline, junction first.
+const spurs = lines.flatMap((line) =>
+  (line.buildingPaths ?? []).flatMap((path) => {
+    const end = path[path.length - 1];
+    const station = stations.find((item) => item.href && item.x === end[0] && item.y === end[1]);
+    return station ? [{ id: station.id, path }] : [];
+  }),
+);
 // Track geometry for the route animation; the script rebuilds the graph from this.
 const graph = JSON.stringify({
   lines: lines.map((line) => ({ id: line.id, paths: line.paths })),
@@ -98,6 +107,7 @@ const graph = JSON.stringify({
   ],
   home: { x: home.x, y: home.y },
   current: { x: current.x, y: current.y },
+  spurs,
 });
 ---
 
@@ -201,6 +211,12 @@ const graph = JSON.stringify({
               <circle class="ql-train" r="8" cx="-40" cy="-40" />
               <g class="ql-mushroom" data-ql-mushroom transform="translate(-60,-60)" set:html={mushroomMarkup} />
               <g class="ql-turtle" data-ql-turtle transform="translate(-60,-60)" set:html={turtleMarkup} />
+              <g class="ql-car" data-ql-car transform="translate(-60,-60)">
+                <rect x="-10" y="-7" width="20" height="7.5" rx="2.2" />
+                <path d="M-5.5 -7 L-3.5 -11.5 H3 L6 -7" />
+                <circle cx="-5.5" cy="1" r="2.6" />
+                <circle cx="5.5" cy="1" r="2.6" />
+              </g>
             </g>
 
             {lines.map((line) => (
@@ -236,7 +252,7 @@ const graph = JSON.stringify({
             <ol>
               {stations.filter((station) => station.line === line.id).map((station) => (
                 <li data-ql-id={station.id}>
-                  {station.current ? <span class="ql-building">{station.name}<em class="ql-here-note"> · you are here</em></span> : station.href ? <a href={station.href}>{station.name}</a> : <span class="ql-building">{station.name}<em> · under construction</em></span>}
+                  {station.current ? <span class="ql-building">{station.name}<em class="ql-here-note"> · you are here</em></span> : station.href ? <><a href={station.href}>{station.name}</a>{station.status === "building" && <em class="ql-building"> · under construction</em>}</> : <span class="ql-building">{station.name}<em> · under construction</em></span>}
                   <small>{station.note}</small>
                 </li>
               ))}
@@ -404,6 +420,7 @@ const graph = JSON.stringify({
   .qline .ql-route-trail { fill: none; stroke: var(--ql-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .qline .ql-train { fill: #fff; stroke: var(--ql-ink); stroke-width: 3; }
   .qline .ql-turtle { fill: #fff; stroke: var(--ql-ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .qline .ql-car { fill: #fff; stroke: var(--ql-ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .qline .ql-mushroom { fill: #fff; stroke: var(--ql-ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .qline .ql-mushroom .ql-cap { fill: #f6d3e0; }
   .qline .ql-mushroom .ql-spot { fill: #fff; stroke: none; }
