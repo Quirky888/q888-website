@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 import { getCollection } from "astro:content";
 
 // Stock comes from the same sticker entry as the Overpriced registry, so both pages agree.
@@ -11,12 +10,6 @@ if (!aeroEntry) throw new Error("Required AERO V1 sticker entry is missing.");
 const aeroAvailable = aeroEntry.data.availableCount;
 const aeroEdition = aeroEntry.data.editionTotal;
 
-const aeroMetaItems = [
-  { field: "drag_coeff",    label: "DRAG_COEFF",    value: "Cd: 0.000",  width: 10 },
-  { field: "vibe_freq",     label: "VIBE_FREQ",     value: "888 Hz",     width: 7  },
-  { field: "sticker_status",label: "STICKER_STATUS",value: "DEPLOYED",   width: 9  },
-  { field: "belief_index",  label: "BELIEF_INDEX",  value: "MAXIMUM",    width: 7  },
-];
 ---
 
 <Layout
@@ -30,7 +23,6 @@ const aeroMetaItems = [
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta position="top" customItems={aeroMetaItems} />
 
   <main class="aero-wrap" id="aero-main">
 
@@ -842,7 +834,6 @@ const aeroMetaItems = [
   </main>
 
   <div class="hidden md:block">
-    <SystemMeta position="bottom" customItems={aeroMetaItems} />
   </div>
 </Layout>
 

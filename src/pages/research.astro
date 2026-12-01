@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 import { ARTIST_ID, SITE_URL } from "../lib/siteIdentity";
 
 const concepts = [
@@ -60,13 +59,6 @@ const concepts = [
   },
 ];
 
-const researchMetaItems = [
-  { field: "paper_state", label: "PAPER_STATE", value: "DRAFT", width: 5 },
-  { field: "peer_review", label: "PEER_REVIEW", value: "NOT YET", width: 7 },
-  { field: "meaning", label: "MEANING", value: "ACTIVE", width: 6 },
-  { field: "certainty", label: "CERTAINTY", value: "NEGOTIABLE", width: 10 },
-];
-
 const structuredData = [
   {
     "@type": "CreativeWork",
@@ -106,7 +98,6 @@ const structuredData = [
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta position="top" customItems={researchMetaItems} />
 
   <main class="research-shell">
     <header class="research-hero">

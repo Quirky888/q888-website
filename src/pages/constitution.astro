@@ -4,7 +4,6 @@ import ConstitutionDraft from "../components/ConstitutionDraft.astro";
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 
 const constitutionEntry = await getEntry("constitutions", "intergalactic-constitution");
 if (!constitutionEntry) {
@@ -28,15 +27,6 @@ const sourcesById = new Map(
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta
-    position="top"
-    customItems={[
-      { field: "archive_status", label: "ARCHIVE_STATUS", value: "OPEN", width: 4 },
-      { field: "draft", label: "DRAFT", value: constitution.version, width: 6 },
-      { field: "layer", label: "ACTIVE_LAYER", value: "01 ↔ 02 ↔ 03", width: 7 },
-      { field: "ratification", label: "RATIFICATION", value: "NONE KNOWN", width: 10 },
-    ]}
-  />
 
   <main class="constitution-archive">
     <header class="archive-hero archive-container" id="archive-top">

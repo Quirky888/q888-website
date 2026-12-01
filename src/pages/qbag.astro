@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 import TypographicDoor from "../components/TypographicDoor.astro";
 import { getEntry } from "astro:content";
 
@@ -27,7 +26,6 @@ const backPilotMailto = `mailto:${qBag.contactEmail}?subject=${encodeURIComponen
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta position="top" />
 
   <main class="relative min-h-[100dvh] pt-10 md:pt-11" data-q888-door-root>
     <div class="qbag-eden-wrap">
@@ -726,7 +724,6 @@ const backPilotMailto = `mailto:${qBag.contactEmail}?subject=${encodeURIComponen
   </main>
 
   <div class="hidden md:block">
-    <SystemMeta position="bottom" />
   </div>
 </Layout>
 
@@ -1087,7 +1084,6 @@ const backPilotMailto = `mailto:${qBag.contactEmail}?subject=${encodeURIComponen
 <style>
   /* ─── Hide nav when viewer is open ─── */
   :global(.is-viewer-open [data-slim-nav]),
-  :global(.is-viewer-open [data-system-meta]),
   :global(.is-viewer-open .mobile-escape-nav) {
     display: none !important;
   }

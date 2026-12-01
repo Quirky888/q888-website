@@ -7,9 +7,7 @@ function getGsap(): Promise<GsapType> {
   }
   return _gsapPromise;
 }
-import { setSystemOverride, clearSystemOverride } from "./systemMetaState";
 
-const EDINBURGH_COORDS = "55.9439712N 3.1621543W";
 
 type DrawerId = "edinburgh-map";
 type Direction = "left" | "right";
@@ -120,7 +118,6 @@ export async function openDrawer(id: DrawerId, direction: Direction, shouldPushS
 
   activeDrawer = id;
   lockScroll();
-  setSystemOverride({ system_status: "ENGAGED" });
 
   root.setAttribute("aria-hidden", "false");
   panel.classList.add("is-active");
@@ -165,7 +162,6 @@ async function closeDrawer(direction: Direction, shouldPushState = true) {
     panel.classList.remove("is-active");
     root.setAttribute("aria-hidden", "true");
     unlockScroll();
-    clearSystemOverride();
     focusTrapCleanup?.();
     focusTrapCleanup = null;
     triggerElement?.focus();
@@ -242,15 +238,6 @@ export function initProjectDrawer() {
 
   const triggers = document.querySelectorAll<HTMLElement>("[data-drawer-trigger]");
   const closeButtons = document.querySelectorAll<HTMLElement>("[data-drawer-close]");
-
-  const projectTriggers = Array.from(triggers).filter(
-    (t) => t.dataset.drawerTrigger === "edinburgh-map"
-  );
-
-  projectTriggers.forEach((trigger) => {
-    trigger.addEventListener("mouseenter", () => setSystemOverride({ coords: EDINBURGH_COORDS }), { signal });
-    trigger.addEventListener("mouseleave", () => setSystemOverride({ coords: undefined } as Partial<{ coords: string }>), { signal });
-  });
 
   triggers.forEach((trigger) => {
     trigger.addEventListener(

@@ -3,7 +3,6 @@ import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import SlimNav from "../../components/SlimNav.astro";
 import SubPageNav from "../../components/SubPageNav.astro";
-import SystemMeta from "../../components/SystemMeta.astro";
 import OverpricedStickersSection from "../../components/OverpricedStickersSection.astro";
 import InvestorChatbot from "../../components/InvestorChatbot.astro";
 
@@ -44,7 +43,6 @@ const canonicalPath = `/overpriced/${sticker?.slug || id}/`;
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta position="top" />
 
   <main class="relative min-h-screen pt-10 md:pt-11">
     <div class="overpriced-layout-with-nav">
@@ -54,7 +52,6 @@ const canonicalPath = `/overpriced/${sticker?.slug || id}/`;
   </main>
 
   <div class="hidden md:block">
-    <SystemMeta position="bottom" />
   </div>
 </Layout>
 

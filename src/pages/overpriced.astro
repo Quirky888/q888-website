@@ -2,16 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 import OverpricedStickersSection from "../components/OverpricedStickersSection.astro";
 import InvestorChatbot from "../components/InvestorChatbot.astro";
 
-const overpricedMetaItems = [
-  { field: "sentiment", label: "SENTIMENT", value: "MYTHIC", width: 6 },
-  { field: "ask_price", label: "ASK_PRICE", value: "TOO MUCH", width: 8 },
-  { field: "liquidity", label: "LIQUIDITY", value: "COSMIC", width: 6 },
-  { field: "class", label: "CLASS", value: "POST-LUXURY CONCEPTUAL ART", width: 26 },
-];
 ---
 
 <Layout
@@ -25,7 +18,6 @@ const overpricedMetaItems = [
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta position="top" customItems={overpricedMetaItems} />
 
   <main class="relative min-h-screen pt-10 md:pt-11">
     <div class="overpriced-layout-with-nav">
@@ -35,7 +27,6 @@ const overpricedMetaItems = [
   </main>
 
   <div class="hidden md:block">
-    <SystemMeta position="bottom" customItems={overpricedMetaItems} />
   </div>
 </Layout>
 
