@@ -35,6 +35,9 @@ const houseRules = [
 >
   <main class="ai-home">
     <div class="ai-home__light" aria-hidden="true"></div>
+    <a class="ai-home__home-link" href="/" aria-label="Home — return to Q888">
+      <span aria-hidden="true">←</span> Home
+    </a>
 
     <header class="ai-home__threshold">
       <div class="ai-home__threshold-meta">
@@ -190,6 +193,7 @@ const houseRules = [
   }
 
   .ai-home {
+    --home-gutter: clamp(1.25rem, 3vw, 2.5rem);
     --home-night: #111a22;
     --home-night-soft: #17242e;
     --home-paper: #efe8dc;
@@ -199,7 +203,7 @@ const houseRules = [
     position: relative;
     min-height: 100vh;
     overflow: hidden;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
+    padding: var(--home-gutter);
     color: var(--home-paper);
     background:
       linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 10%) 100%),
@@ -224,6 +228,33 @@ const houseRules = [
     animation: room-arrival 2600ms ease-out both;
   }
 
+  .ai-home__home-link {
+    position: fixed;
+    z-index: 1;
+    inset-block-start: max(var(--home-gutter), env(safe-area-inset-top));
+    inset-inline-start: max(var(--home-gutter), env(safe-area-inset-left));
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding-inline: 0.8rem;
+    border: 1px solid var(--home-line);
+    background: var(--home-night-soft);
+    color: var(--home-paper);
+    font: 0.85rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-decoration: none;
+  }
+
+  .ai-home__home-link:hover,
+  .ai-home__home-link:focus-visible {
+    border-color: var(--home-blue);
+  }
+
+  .ai-home__home-link:focus-visible {
+    outline: 2px solid var(--home-blue);
+    outline-offset: 3px;
+  }
+
   .ai-home__threshold,
   .ai-entry,
   .ai-archive,
@@ -240,7 +271,7 @@ const houseRules = [
     min-height: calc(100svh - clamp(2.5rem, 6vw, 5rem));
     align-content: space-between;
     gap: 3rem;
-    padding-block: 0.25rem clamp(3rem, 8vh, 7rem);
+    padding-block: 3.75rem clamp(3rem, 8vh, 7rem);
   }
 
   .ai-home__threshold-meta,
@@ -304,7 +335,7 @@ const houseRules = [
     position: relative;
     width: min(100%, 72rem);
     margin: 0 auto clamp(4rem, 9vw, 8rem);
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: calc(var(--home-gutter) + 3.5rem);
   }
 
   .ai-artwork__exhibit {
