@@ -1,0 +1,90 @@
+---
+import PracticeLayout from '../../layouts/PracticeLayout.astro';
+import PracticeImage from '../../components/PracticeImage.astro';
+import DrawnWork from '../../components/DrawnWork.astro';
+import { practiceWorks, stickerStories } from '../../data/selectedPractice';
+import images from '../../data/practiceImages.json';
+import type { PracticeWork } from '../../data/selectedPractice';
+export function getStaticPaths() { return practiceWorks.map(work => ({params: {slug: work.slug}, props: {work}})); }
+interface Props { work: PracticeWork; }
+const { work } = Astro.props;
+// Same order as the overview: drawings, Огонёк (its own page), collages, stickers, then back to the start.
+const following = practiceWorks[practiceWorks.findIndex(item => item.slug === work.slug) + 1];
+const next = !following
+  ? { label: 'The end', href: '/selected-practice/', title: 'Back to Selected Practice ↑' }
+  : following.group !== work.group
+    ? { label: 'Next', href: '/ogonek/', title: 'Огонёк →' }
+    : { label: 'Next', href: `/selected-practice/${following.slug}/`, title: `${following.title} →` };
+const backTo = work.group === 'drawing' ? 'drawings' : work.object ? 'collages' : 'stickers';
+---
+<PracticeLayout title={`${work.title} — Q888 Selected Practice`} description={work.summary} image={images[work.image].src} tone={work.group === 'collage' ? 'paper' : 'dark'}>
+  <a class="practice-back" href={`/selected-practice/#${backTo}`}>← Selected Practice</a>
+  <article class="practice-work">
+    <div class:list={['practice-work-media', { 'is-object': work.object }]}>
+      {work.drawn
+        ? <>
+            <DrawnWork work={work} eager rate={0.75} />
+            <div class="practice-actions">
+              <button type="button" data-artwork-zoom={images[work.image].src} data-artwork-alt={work.alt}>Enlarge drawing</button>
+              {work.source && <button type="button" data-artwork-zoom={images[work.source.image].src} data-artwork-alt={work.source.caption}>Enlarge photograph</button>}
+            </div>
+          </>
+        : <PracticeImage image={work.object ?? work.image} alt={work.alt} eager zoom />}
+    </div>
+    <div class="practice-work-text">
+      <h1>{work.title}</h1>
+      <p class="practice-lead">{work.summary}</p>
+      {work.story.map(paragraph => <p>{paragraph}</p>)}
+      <dl class="practice-facts">
+        {work.year && <div><dt>Year</dt><dd>{work.year}</dd></div>}
+        <div><dt>Medium</dt><dd>{work.medium}</dd></div>
+        {work.dimensions && <div><dt>Size</dt><dd>{work.dimensions}</dd></div>}
+        {work.credits && <div><dt>Credits</dt>{work.credits.map(credit => <dd>{credit}</dd>)}</div>}
+      </dl>
+      {work.links && <div class="practice-actions">{work.links.map(link => <a href={link.href}>{link.label} →</a>)}</div>}
+    </div>
+  </article>
+
+  {work.fullVideo && <details class="practice-long">
+    <summary>Watch the longer recording · 23 minutes</summary>
+    <video controls playsinline preload="none" poster={images[work.image].src} aria-label={`${work.title}: longer process recording`}>
+      <source src={`/videos/practice/${work.fullVideo}.mp4`} type="video/mp4" />
+      <p><a href={`/videos/practice/${work.fullVideo}.mp4`}>Open the longer recording</a>.</p>
+    </video>
+  </details>}
+
+  {work.slug === 'handmade-nonsense' && <section class="practice-wall" aria-labelledby="sticker-stories-title">
+    <header>
+      <h2 id="sticker-stories-title">Sixteen small histories</h2>
+      <p>Open one for the translation. Titles are working titles, and printed dates belong to the found material.</p>
+    </header>
+    {/* Native details: every translation is still readable without JavaScript. */}
+    <div class="practice-wall-grid">{stickerStories.map(sticker => (
+      <details id={sticker.id} name="sticker" style={`--ratio:${images[sticker.image].width / images[sticker.image].height}`}>
+        <summary>
+          <PracticeImage image={sticker.image} alt="" />
+          <span>{sticker.title}</span>
+        </summary>
+        <div class="practice-note">
+          <p class="practice-inscription">{sticker.inscription}</p>
+          <p>{sticker.story}</p>
+        </div>
+      </details>
+    ))}</div>
+  </section>}
+
+  <nav class="practice-next" aria-label="Continue exploring"><a href={next.href}><span>{next.label}</span>{next.title}</a></nav>
+
+  <script>
+    // A sticker chosen on the overview arrives here already open.
+    const openSticker = () => {
+      const sticker = location.hash.startsWith('#sticker-') && document.getElementById(location.hash.slice(1));
+      if (sticker instanceof HTMLDetailsElement) {
+        sticker.open = true;
+        sticker.scrollIntoView({ block: 'center' });
+      }
+    };
+    openSticker();
+    window.addEventListener('hashchange', openSticker);
+  </script>
+</PracticeLayout>

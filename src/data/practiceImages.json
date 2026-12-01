@@ -1,0 +1,191 @@
+{
+  "self-portrait": {
+    "src": "/images/practice/self-portrait.webp",
+    "width": 1533,
+    "height": 2400,
+    "small": 900
+  },
+  "self-portrait-source": {
+    "src": "/images/practice/self-portrait-source.webp",
+    "width": 1278,
+    "height": 2400
+  },
+  "corona-silent": {
+    "src": "/images/practice/corona-silent.webp",
+    "width": 1713,
+    "height": 2400,
+    "small": 900
+  },
+  "corona-source": {
+    "src": "/images/practice/corona-source.webp",
+    "width": 1800,
+    "height": 2400
+  },
+  "baba-yaga": {
+    "src": "/images/practice/baba-yaga.webp",
+    "width": 1770,
+    "height": 2400,
+    "small": 900
+  },
+  "baba-yaga-source": {
+    "src": "/images/practice/baba-yaga-source.webp",
+    "width": 1800,
+    "height": 2400
+  },
+  "knife-angel": {
+    "src": "/images/practice/knife-angel.webp",
+    "width": 1822,
+    "height": 2400,
+    "small": 900
+  },
+  "knife-angel-source": {
+    "src": "/images/practice/knife-angel-source.webp",
+    "width": 1800,
+    "height": 2400
+  },
+  "d59b": {
+    "src": "/images/practice/d59b.webp",
+    "width": 1800,
+    "height": 2400,
+    "small": 900
+  },
+  "we-are-not-slaves": {
+    "src": "/images/practice/we-are-not-slaves.webp",
+    "width": 1800,
+    "height": 2400,
+    "small": 900
+  },
+  "handmade-stickers": {
+    "src": "/images/practice/handmade-stickers.webp",
+    "width": 1800,
+    "height": 2400,
+    "small": 900
+  },
+  "special-delivery": {
+    "src": "/images/practice/special-delivery.webp",
+    "width": 1800,
+    "height": 2400,
+    "small": 900
+  },
+  "sticker-01": {
+    "src": "/images/practice/sticker-01.webp",
+    "width": 545,
+    "height": 652,
+    "small": 399
+  },
+  "sticker-02": {
+    "src": "/images/practice/sticker-02.webp",
+    "width": 1028,
+    "height": 351,
+    "small": 399
+  },
+  "sticker-03": {
+    "src": "/images/practice/sticker-03.webp",
+    "width": 1028,
+    "height": 440,
+    "small": 399
+  },
+  "sticker-04": {
+    "src": "/images/practice/sticker-04.webp",
+    "width": 688,
+    "height": 509,
+    "small": 399
+  },
+  "sticker-05": {
+    "src": "/images/practice/sticker-05.webp",
+    "width": 578,
+    "height": 816,
+    "small": 399
+  },
+  "sticker-06": {
+    "src": "/images/practice/sticker-06.webp",
+    "width": 588,
+    "height": 796,
+    "small": 399
+  },
+  "sticker-07": {
+    "src": "/images/practice/sticker-07.webp",
+    "width": 506,
+    "height": 727,
+    "small": 399
+  },
+  "sticker-08": {
+    "src": "/images/practice/sticker-08.webp",
+    "width": 476,
+    "height": 710,
+    "small": 399
+  },
+  "sticker-09": {
+    "src": "/images/practice/sticker-09.webp",
+    "width": 752,
+    "height": 297,
+    "small": 399
+  },
+  "sticker-10": {
+    "src": "/images/practice/sticker-10.webp",
+    "width": 650,
+    "height": 450,
+    "small": 399
+  },
+  "sticker-11": {
+    "src": "/images/practice/sticker-11.webp",
+    "width": 723,
+    "height": 545,
+    "small": 399
+  },
+  "sticker-12": {
+    "src": "/images/practice/sticker-12.webp",
+    "width": 323,
+    "height": 134
+  },
+  "sticker-13": {
+    "src": "/images/practice/sticker-13.webp",
+    "width": 318,
+    "height": 133
+  },
+  "sticker-14": {
+    "src": "/images/practice/sticker-14.webp",
+    "width": 300,
+    "height": 136
+  },
+  "sticker-15": {
+    "src": "/images/practice/sticker-15.webp",
+    "width": 300,
+    "height": 130
+  },
+  "sticker-16": {
+    "src": "/images/practice/sticker-16.webp",
+    "width": 290,
+    "height": 198
+  },
+  "ogonek-cover": {
+    "src": "/images/practice/ogonek-cover.webp",
+    "width": 1400,
+    "height": 963,
+    "small": 900
+  },
+  "d59b-object": {
+    "src": "/images/practice/d59b-object.webp",
+    "width": 1250,
+    "height": 1800,
+    "small": 900
+  },
+  "we-are-not-slaves-object": {
+    "src": "/images/practice/we-are-not-slaves-object.webp",
+    "width": 1300,
+    "height": 1930,
+    "small": 900
+  },
+  "special-delivery-object": {
+    "src": "/images/practice/special-delivery-object.webp",
+    "width": 1264,
+    "height": 1800,
+    "small": 900
+  },
+  "ogonek-spread-09-10": {
+    "src": "/images/practice/ogonek-spread-09-10.webp",
+    "width": 2800,
+    "height": 964,
+    "small": 1200
+  }
+}

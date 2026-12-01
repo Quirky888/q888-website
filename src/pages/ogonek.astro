@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import PracticeLayout from '../layouts/PracticeLayout.astro';
+import PracticeImage from '../components/PracticeImage.astro';
+
+const page = (number: string) => `/ogonek-reader/pages/${number}.webp`;
+// Phones get the lighter 900 px copy.
+const pageSet = (number: string) => `/ogonek-reader/pages/m/${number}.webp 900w, ${page(number)} 1200w`;
+// Pages where the cut-outs make a sentence. Page numbers follow the online reader.
+const sentences = [
+  { pages: ['07'], russian: 'Мы любим керосин / керосина нет', english: 'We love kerosene / no kerosene', alt: 'A shop with a sign reading “kerosene” and a note on its door reading “no kerosene”, with the added words “we love”.' },
+  { pages: ['14'], russian: 'Социализм мне не мешает жить', english: 'Socialism doesn’t stop me living', alt: 'A wide-eyed man in white tie and tails, cut out and glued over a blurred field of flowers.' },
+  { pages: ['21', '22'], russian: 'С тревогой о завтрашнем / Облик независимого демократа', english: 'Anxious about tomorrow / The image of an independent democrat', alt: 'Left page: a curled-up spotted animal between a large headline and a small caption. Right page: a hand holding flowers, some of them drawn in yellow.' },
+  { pages: ['32'], russian: 'Неизбежность кризиса / Против КГБ', english: 'The inevitability of crisis / Against the KGB', alt: 'A pale fish in dark water with two small cut-out phrases.' },
+];
+---
+<PracticeLayout title="Огонёк — Le silence de l’oiseau · Q888" description="A quiet photobook from Tbilisi, altered by Q888 with loud headlines from a 1991 Soviet magazine, found print and drawing. Read the complete book online." image="/images/practice/ogonek-spread-09-10.webp" tone="dark" wide>
+  <header class="og-hero">
+    <div class="practice-wrap og-hero-text">
+      <div>
+        <a class="practice-back" href="/selected-practice/#ogonek">← Selected Practice</a>
+        <h1 class="practice-book-title"><span lang="ru">Огонёк</span> <em lang="fr">le silence de l’oiseau</em></h1>
+      </div>
+      <div>
+        <p class="practice-lead">A quiet photobook from Tbilisi. Loud headlines from 1991. I glued them together, mostly to see what would feel funny.</p>
+        <a class="practice-button" href="/ogonek-reader/">Open the book</a>
+      </div>
+    </div>
+    <a class="og-spread" href="/ogonek-reader/" aria-label="Open the complete book">
+      <PracticeImage image="ogonek-spread-09-10" alt="Pages 9 and 10 of the book: red cut-out words around a photograph of an empty swing, and a child’s face beside one more word. Together they read “Cinema with a communist face” in Russian." eager />
+    </a>
+    <div class="practice-wrap og-cover-caption">
+      <p class="og-english">Cinema with a communist face</p>
+      <p class="og-russian" lang="ru">Кино с коммунистическим лицом</p>
+      <p class="practice-meta">Pages 9–10</p>
+    </div>
+  </header>
+
+  <section class="practice-wrap og-sentences" aria-labelledby="sentences-title">
+    <h2 id="sentences-title">The cut-outs started making sentences</h2>
+    {sentences.map(sentence => (
+      <figure class:list={['og-sentence', { 'is-spread': sentence.pages.length > 1 }]}>
+        <div class="og-pages" role="img" aria-label={sentence.alt}>
+          {sentence.pages.map(number => <Image src={page(number)} srcset={pageSet(number)} sizes="(max-width: 767px) 300px, (max-height: 520px) 300px, 1200px" width={1200} height={825} alt="" loading="lazy" />)}
+        </div>
+        <figcaption>
+          <p class="og-english">{sentence.english.split(' / ').map(line => <span>{line}</span>)}</p>
+          <p class="og-russian" lang="ru">{sentence.russian.split(' / ').map(line => <span>{line}</span>)}</p>
+          <p class="practice-meta">{sentence.pages.length > 1 ? 'Pages' : 'Page'} {sentence.pages.map(Number).join('–')}</p>
+        </figcaption>
+      </figure>
+    ))}
+  </section>
+
+  <section class="practice-wrap og-about" id="book-story" aria-labelledby="book-story-title">
+    <div>
+      <h2 id="book-story-title">Forty pages, some almost untouched</h2>
+      <p>I found <em lang="fr">Le silence de l’oiseau</em> in a small shop in Tbilisi and bought it for its black paper and quiet photographs. In early 2026 I added cut-outs from Огонёк, a Soviet magazine, along with other found print and my own drawings.</p>
+      <p>Later that year I photographed the book page by page. The images were straightened for reading. Nothing was redrawn.</p>
+      <div class="practice-actions"><a class="practice-button" href="/ogonek-reader/">Open the book</a><a href="/ogonek-reader/ogonek-q888.pdf" download>Download the PDF · 18 MB</a></div>
+    </div>
+    <dl class="practice-facts">
+      <div><dt>Work</dt><dd>Altered book: collage, found print and drawing. Q888, 2026</dd></div>
+      <div><dt>Base book</dt><dd>Photographs: Anne-Sophie Costenoble, 2013</dd><dd>Texts: Jean-François Spricigo, 2014</dd></div>
+      <div><dt>Found press</dt><dd>Includes Огонёк, 1991, issue № 10 (3320)</dd></div>
+      <div><dt>Silent collaborators</dt><dd>The original photographs, texts and printed fragments remain the work of their authors. Full credits are in the reader.</dd></div>
+    </dl>
+  </section>
+  <nav class="practice-wrap practice-next og-next" aria-label="Continue exploring"><a href="/selected-practice/d59b/"><span>Next</span>D59B →</a></nav>
+</PracticeLayout>

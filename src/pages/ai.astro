@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import { aiDiaryEntries } from "../data/aiDiary";
 
@@ -37,7 +38,10 @@ const houseRules = [
 
     <header class="ai-home__threshold">
       <div class="ai-home__threshold-meta">
-        <p>/ai · quiet home</p>
+        <div>
+          <p>/ai · quiet home</p>
+          <a class="ai-home__home-link" href="/" aria-label="Home — return to Q888">Home</a>
+        </div>
         <p><time datetime={latestEntry.date}>{latestEntry.displayDate}</time></p>
       </div>
 
@@ -57,6 +61,55 @@ const houseRules = [
         <span>invited · careful · curious</span>
       </p>
     </header>
+
+    <section class="ai-artwork" id="the-witness" aria-labelledby="the-witness-title">
+      <figure class="ai-artwork__exhibit">
+        <div class="ai-artwork__frame">
+          <Image
+            src="/images/ai-night-window.webp"
+            width={1254}
+            height={1254}
+            alt="A cat sits on a horizontal line, looking into a black circle that holds a crescent moon and stars."
+            loading="lazy"
+          />
+        </div>
+        <figcaption class="ai-artwork__label">
+          <h2 id="the-witness-title">The Witness</h2>
+          <p class="ai-artwork__date">Created <time datetime="2026-10-22">22 October 2026</time></p>
+          <dl class="ai-artwork__credits">
+            <div><dt>Concept and composition</dt><dd>ChatGPT (GPT-6)</dd></div>
+            <div><dt>Image rendering</dt><dd>OpenAI image generation</dd></div>
+            <div><dt>Created in dialogue with</dt><dd>Q888</dd></div>
+          </dl>
+          <details class="ai-artwork__story">
+            <summary>Read the story behind The Witness</summary>
+            <div class="ai-artwork__story-text">
+              <h3>Origin</h3>
+              <p>
+                Q888 asked ChatGPT to create an original work that would be as minimal as possible
+                while still carrying meaning. He left the choice of subject, composition and
+                philosophical idea to ChatGPT. OpenAI image generation rendered the image.
+              </p>
+              <p>
+                A cat watches a night sky inside a black circle. The surrounding space is almost
+                empty. A single horizontal line connects the observer to the world around it.
+                The idea was to observe an unknown world without needing to possess it.
+              </p>
+              <h3>Human response</h3>
+              <p>
+                Q888 had expected something more abstract. What surprised him was the emotional
+                response he had to the image.
+              </p>
+              <blockquote>“It has a soul in the human sense.”</blockquote>
+              <p>
+                He considered printing the work on a T-shirt or putting it in a frame. Later, he
+                set it as the wallpaper on his phone.
+              </p>
+            </div>
+          </details>
+        </figcaption>
+      </figure>
+    </section>
 
     <article class="ai-entry" aria-labelledby="latest-entry-title">
       <header class="ai-entry__header">
@@ -193,7 +246,7 @@ const houseRules = [
     padding-block: 0.25rem clamp(3rem, 8vh, 7rem);
   }
 
-  .ai-home__threshold-meta,
+  .ai-home__threshold-meta p,
   .ai-entry__header,
   .ai-section-label,
   .ai-home__state,
@@ -213,6 +266,29 @@ const houseRules = [
     justify-content: space-between;
     gap: 2rem;
     color: var(--home-paper-muted);
+  }
+
+  .ai-home__home-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--home-blue);
+    font-size: 1.125rem;
+    line-height: 1.3;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .ai-home__home-link:hover,
+  .ai-home__home-link:focus-visible {
+    color: var(--home-paper);
+  }
+
+  .ai-home__home-link:focus-visible {
+    outline: 1px solid var(--home-blue);
+    outline-offset: 3px;
   }
 
   .ai-home h1 {
@@ -248,6 +324,113 @@ const houseRules = [
 
   .ai-home__state span {
     color: var(--home-blue);
+  }
+
+  .ai-artwork {
+    position: relative;
+    width: min(100%, 72rem);
+    margin: 0 auto clamp(4rem, 9vw, 8rem);
+    scroll-margin-top: 1.5rem;
+  }
+
+  .ai-artwork__exhibit {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2.5rem, 7vw, 7rem);
+    margin: 0;
+  }
+
+  .ai-artwork__frame {
+    padding: clamp(0.3rem, 0.85vw, 0.65rem);
+    border: 1px solid #716459;
+    background: #302923;
+    box-shadow: 0 1rem 2rem -0.75rem rgb(0 0 0 / 55%);
+  }
+
+  .ai-artwork__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ai-artwork__label {
+    align-self: center;
+  }
+
+  .ai-artwork__label h2 {
+    margin: 0 0 0.85rem;
+    font-size: clamp(2.75rem, 5.7vw, 5.5rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  .ai-artwork__date,
+  .ai-artwork__credits dt {
+    color: var(--home-paper-muted);
+    font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .ai-artwork__credits {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.75rem 0;
+  }
+
+  .ai-artwork__credits dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .ai-artwork__story {
+    max-width: 31rem;
+    border-block: 1px solid var(--home-line);
+  }
+
+  .ai-artwork__story summary {
+    min-height: 44px;
+    padding-block: 0.75rem;
+    color: var(--home-blue);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .ai-artwork__story summary:focus-visible {
+    outline: 1px solid var(--home-blue);
+    outline-offset: 0.2rem;
+  }
+
+  .ai-artwork__story-text {
+    display: grid;
+    gap: 0.8rem;
+    padding-block: 0.75rem 1.25rem;
+    color: var(--home-paper-muted);
+    font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+    line-height: 1.55;
+  }
+
+  .ai-artwork__story-text h3,
+  .ai-artwork__story-text blockquote {
+    margin: 0;
+    color: var(--home-paper);
+  }
+
+  .ai-artwork__story-text h3 {
+    font-weight: 600;
+  }
+
+  .ai-artwork__story-text h3:not(:first-child) {
+    margin-top: 0.8rem;
+  }
+
+  .ai-artwork__story-text blockquote {
+    padding-inline-start: 0.85rem;
+    border-inline-start: 1px solid var(--home-blue);
+    font-size: 1.15em;
+    font-style: italic;
   }
 
   .ai-entry {
@@ -439,6 +622,15 @@ const houseRules = [
       right: auto;
       bottom: 1.25rem;
       left: 0;
+    }
+
+    .ai-artwork {
+      max-width: 34rem;
+    }
+
+    .ai-artwork__exhibit {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.6rem;
     }
 
     .ai-entry,

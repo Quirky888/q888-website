@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Огонёк · Q888</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://q888.space/ogonek-reader/">
+<meta name="description" content="Q888 — altered book. Огонёк × Le silence de l'oiseau.">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root{
+  --bg:#0a0a0b; --ink:#edebe5; --muted:#98958c; --line:#2a2926; --red:#e2403a;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:"Instrument Serif",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:var(--mono);font-weight:300;-webkit-font-smoothing:antialiased}
+
+/* fog */
+.fog{position:fixed;inset:-20%;pointer-events:none;z-index:0;filter:blur(60px);opacity:.55}
+.fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(237,235,229,.10),transparent);animation:drift 60s ease-in-out infinite alternate}
+.fog i:nth-child(1){width:70vw;height:50vh;left:5%;top:10%}
+.fog i:nth-child(2){width:60vw;height:60vh;right:0;top:40%;animation-duration:80s;animation-delay:-20s}
+.fog i:nth-child(3){width:50vw;height:40vh;left:30%;bottom:0;animation-duration:70s;animation-delay:-40s;background:radial-gradient(closest-side,rgba(226,64,58,.05),transparent)}
+@keyframes drift{to{transform:translate3d(6vw,-4vh,0) scale(1.15)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+.app{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto}
+.meta{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:20px clamp(16px,4vw,48px) 0}
+header h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1;margin:6px 0 0;letter-spacing:.01em}
+header h1 em{color:var(--muted)}
+header .right{text-align:right}
+a{color:inherit}
+.btn{font:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--line);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:border-color .2s,background .2s}
+.btn{white-space:nowrap;min-height:44px;min-width:44px}
+.btn[hidden],#fullBtn{display:none}
+.btn:hover{border-color:var(--muted);background:rgba(237,235,229,.04)}
+.btn:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+
+.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:16px clamp(16px,4vw,48px);min-height:0}
+.bookwrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#book{box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+.page{background:#2b2b2c;overflow:hidden}
+.page img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.page.blank{background:#2e2e2f}
+.page.blank::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 12%)}
+
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(16px,4vw,48px) 18px;flex-wrap:wrap}
+.nav{display:flex;gap:8px;align-items:center}
+#count{min-width:9ch;text-align:center}
+.thumbs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,10,11,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:14px clamp(16px,4vw,48px) 18px;display:flex;gap:10px;overflow-x:auto;transform:translateY(100%);transition:transform .35s ease}
+.thumbs.open{transform:none}
+.thumbs button{flex:0 0 auto;border:1px solid transparent;padding:0;background:none;cursor:pointer;position:relative}
+.thumbs button img{height:72px;display:block;opacity:.75}
+.thumbs button:hover img,.thumbs button.cur img{opacity:1}
+.thumbs button.cur{border-color:var(--ink)}
+.thumbs button span{position:absolute;left:4px;bottom:3px;font-size:9px;color:var(--ink);text-shadow:0 0 4px #000}
+
+/* zoom */
+.zoom{position:fixed;inset:0;z-index:10;background:rgba(6,6,7,.97);display:none;touch-action:none;cursor:grab}
+.zoom.open{display:block}
+.zoom img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;will-change:transform}
+.zoom .bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,32px);pointer-events:none}
+.zoom .bar>*{pointer-events:auto}
+.zoom .btn,.zoom .bar .meta,.zoom .hint span{background:rgba(10,10,11,.78);backdrop-filter:blur(6px)}
+.zoom .bar .meta,.zoom .hint span{padding:6px 10px}
+.hint{position:absolute;bottom:16px;left:0;right:0;text-align:center}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+
+.intro{max-width:62ch;margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--ink);opacity:.82}
+.byline{margin-top:10px;text-transform:none;letter-spacing:.06em}
+.credits{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(6,6,7,.82);backdrop-filter:blur(8px)}
+.credits.open{display:flex}
+.credits-card{width:min(640px,100%);max-height:100%;overflow:auto;border:1px solid var(--line);background:var(--bg);padding:clamp(20px,4vw,36px)}
+.credits-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.credits h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4vw,34px);line-height:1.1;margin:18px 0 22px}
+.credits h2 em,.credits dt em{color:var(--muted)}
+.credits dl{margin:0;display:grid;gap:6px}
+.credits dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.credits dd{margin:0;font-size:13px;line-height:1.65}
+.credits .note{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.45;color:var(--muted)}
+@media (max-width:640px){
+  header{flex-direction:column;align-items:flex-start}
+  header .right{text-align:left}
+  .hide-sm{display:none}
+}
+.rotate-tip{display:none;position:absolute;left:16px;right:16px;bottom:20px;margin:0;text-align:center;text-transform:none;letter-spacing:.04em;pointer-events:none}
+@media (max-width:640px) and (orientation:portrait) and (pointer:coarse){.rotate-tip{display:block}}   /* upright phones only */
+@media (max-height:520px){.intro{display:none}}   /* phone held sideways: leave the space to the book */
+/* Phone held sideways: the book takes the whole screen; a tap brings the controls back. */
+@media (max-height:520px) and (orientation:landscape) and (pointer:coarse){
+  .app{position:fixed;inset:0;display:block;height:auto}
+  .stage{position:absolute;inset:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  header,footer{position:absolute;z-index:3;left:0;right:0;align-items:center;flex-flow:row nowrap;
+    padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+    opacity:0;pointer-events:none;transition:opacity .3s ease}
+  header{top:0;padding-block:8px 20px;background:linear-gradient(rgba(6,6,7,.92),transparent)}
+  footer{bottom:0;padding-block:20px max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(6,6,7,.92))}
+  .show-ui>header,.show-ui>footer,.app>header:has(:focus-visible),.app>footer:has(:focus-visible){opacity:1;pointer-events:auto}
+  header h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+  header .byline,.intro,#metaPages,.hide-sm{display:none}
+  header .right>div{margin-top:0!important}
+  header a:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+  header .btn,footer .btn{background:rgba(10,10,11,.82)}
+  #fullBtn:not([hidden]){display:inline-flex}
+}
+@media (prefers-reduced-motion:reduce){.fog i{animation:none}header,footer{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+  <header>
+    <div>
+      <div class="meta"><a href="/ogonek/">← Q888 / Огонёк</a> / altered book</div>
+      <h1>Огонёк <em>— le silence de l’oiseau</em></h1>
+      <div class="meta byline">Q888 with Anne-Sophie Costenoble · Jean-François Spricigo · «Огонёк» 1991</div>
+      <p class="intro">This started as a quiet photobook I bought in Tbilisi because I loved the black paper. Then I began gluing in bits of <em>Ogonyok</em> from 1991, some modern magazine cut-outs and my own drawings, mostly to see what would feel funny together.</p>
+    </div>
+    <div class="right">
+      <div class="meta" id="metaPages">— pp · scanned 2026</div>
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:inherit">
+        <button class="btn" id="creditsBtn" aria-haspopup="dialog">Credits</button>
+        <a class="btn" href="ogonek-q888.pdf" download>PDF ↓</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="bookwrap"><div id="book"></div></div>
+    <p class="meta rotate-tip">Swipe to turn · ↻ sideways for the full spread</p>
+  </main>
+
+  <footer>
+    <div class="meta hide-sm">← → flip · double-click — zoom</div>
+    <div class="nav">
+      <button class="btn" id="prev" aria-label="Previous">←</button>
+      <span class="meta" id="count">—</span>
+      <button class="btn" id="next" aria-label="Next">→</button>
+      <button class="btn" id="toCover" hidden>↺ Back to cover</button>
+    </div>
+    <div class="nav">
+      <button class="btn" id="zoomBtn">Zoom</button>
+      <button class="btn" id="indexBtn">All pages</button>
+      <button class="btn" id="fullBtn" hidden>Full screen</button>
+    </div>
+  </footer>
+</div>
+
+<nav class="thumbs" id="thumbs" aria-label="Pages"></nav>
+
+<div class="credits" id="credits" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
+  <div class="credits-card">
+    <div class="credits-head">
+      <span class="meta">Credits / authors</span>
+      <button class="btn" id="creditsClose">Close ✕</button>
+    </div>
+    <h2 id="creditsTitle">Огонёк <em>— le silence de l’oiseau</em></h2>
+
+    <dl>
+      <dt>Altered book · collage, cut-outs, drawing</dt>
+      <dd>Q888 (Alexander Sestakovs)</dd>
+
+      <dt>Base book — <em>Le silence de l’oiseau</em></dt>
+      <dd>Photographs © Anne-Sophie Costenoble, 2013<br>
+          Texts: Jean-François Spricigo, 2014<br>
+          Translation: Nadia D’amelio (UK), Romain Wuillot (NL)<br>
+          With the help of Cultuurcentrum Hasselt, Maison de la Culture de Tournai, Fédération Wallonie-Bruxelles · Caravane</dd>
+
+      <dt>Found press</dt>
+      <dd>«Огонёк» magazine, 1991 — cut-outs incl. issue № 10 (3320)<br>
+          Издательство ЦК КПСС «Правда», Москва · © «Огонёк», 1991<br>
+          Other found magazine and print cut-outs</dd>
+
+      <dt>Digitisation</dt>
+      <dd>Photographed page by page and straightened, 2026. Nothing redrawn or reconstructed.</dd>
+    </dl>
+
+    <p class="note">The original photographs, texts and printed matter remain the work of their authors. In this book they are silent collaborators: kept, credited and re-read, not replaced.</p>
+  </div>
+</div>
+
+<div class="zoom" id="zoom" role="dialog" aria-label="Page zoom">
+  <div class="loading meta" id="zload">loading…</div>
+  <img id="zimg" alt="">
+  <div class="bar">
+    <span class="meta" id="zcount"></span>
+    <div class="nav">
+      <button class="btn" id="zprev" aria-label="Previous page">←</button>
+      <button class="btn" id="znext" aria-label="Next page">→</button>
+      <button class="btn" id="zclose">Close ✕</button>
+    </div>
+  </div>
+  <div class="hint meta"><span>scroll / pinch — zoom · drag — move · esc — close</span></div>
+</div>
+
+<script src="manifest.js"></script>
+<script src="vendor/page-flip.browser.js"></script>
+<script>
+(function(){
+  // Book order: cover, blank inside-cover (so spreads match the real book), then pages.
+  const files = window.PAGES;
+  // n = label shown in the counter: page number, or 'CR' for the credits page
+  let num=1;
+  const label=f=> f==='credits.jpg' ? 'CR' : String(num++).padStart(2,'0');
+  const pages = [{f:files[0],n:label(files[0])}, {blank:true}].concat(files.slice(1).map(f=>({f,n:label(f)})));
+  const total = files.filter(f=>f!=='credits.jpg').length;
+  document.getElementById('metaPages').textContent = total + ' pp · photographed 2026';
+
+  // Phones load lighter copies of the pages and of the zoomed page.
+  const lightPages = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth,innerHeight)<=640;
+  const webp=f=>f.replace(/\.jpg$/,'.webp');
+  const pageSrc=f=>(lightPages?'pages/m/':'pages/')+webp(f);
+  const zoomSrc=f=>lightPages ? 'pages/zoom-m/'+webp(f) : 'pages/full/'+f;
+
+  const book = document.getElementById('book');
+  pages.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='page'+(p.blank?' blank':'');
+    if(i===0||i===pages.length-1) d.dataset.density='hard';
+    if(!p.blank){ const im=new Image(); im.dataset.src=pageSrc(p.f); im.alt= p.n==='CR' ? 'Credits' : 'Page '+p.n; im.decoding='sync'; d.appendChild(im); }
+    book.appendChild(d);
+  });
+
+  // Load the cover first, then only nearby pages. The largest files are requested by zoom alone.
+  const pageElements = Array.from(book.children);
+  let coverReady=false, visibleIndex=0;
+  function loadNearby(index){
+    visibleIndex=index;
+    if(!coverReady && index===0) return;
+    const start=Math.max(0,index-2), end=Math.min(pages.length-1,index+4);
+    for(let i=start;i<=end;i++){
+      const im=pageElements[i]?.querySelector('img[data-src]');
+      if(im){ im.src=im.dataset.src; delete im.dataset.src; }
+    }
+  }
+  const cover=pageElements[0].querySelector('img');
+  cover.onload=cover.onerror=()=>{ if(coverReady) return; coverReady=true; loadNearby(visibleIndex); };
+  cover.fetchPriority='high'; cover.src=cover.dataset.src; delete cover.dataset.src;
+
+  const ASPECT = 1.4535; // page width / height
+  // Upright phones read one page at a time; every other screen keeps two-page spreads, like the real book.
+  // CHOICE: measured from the window, because Safari can report a rotation before matchMedia catches up.
+  const isUprightPhone=()=>innerWidth<=640 && innerHeight>innerWidth;
+  const pageMode=()=>isUprightPhone() ? {usePortrait:true, minWidth:400} : {usePortrait:false, minWidth:120};
+  const pf = new St.PageFlip(book,{
+    width:700, height:Math.round(700/ASPECT), size:'stretch',
+    minWidth:120, maxWidth:1100, minHeight:83, maxHeight:757,
+    showCover:true, usePortrait:false, mobileScrollSupport:false,
+    maxShadowOpacity:.45, flippingTime:matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 800, drawShadow:true, disableFlipByClick:true
+  });
+  pf.loadFromHTML(book.querySelectorAll('.page'));
+  Object.assign(pf.getSettings(), pageMode());   // after loading: the library also turns minWidth into a CSS minimum
+
+  // fit the book inside the stage
+  function fit(){
+    const st=document.querySelector('.bookwrap').getBoundingClientRect();
+    const spreadW = Math.min(st.width, st.height*ASPECT*(isUprightPhone()?1:2));
+    book.style.width = Math.floor(spreadW)+'px';
+  }
+  function relayout(){ Object.assign(pf.getSettings(), pageMode()); fit(); pf.update(); }
+  relayout(); addEventListener('resize',relayout);
+  // Runs once the stage has its final size, for example after Safari finishes rotating.
+  new ResizeObserver(relayout).observe(document.querySelector('.stage'));
+
+  const count=document.getElementById('count'), toCover=document.getElementById('toCover');
+  toCover.onclick=()=>{
+    book.style.transition='opacity .25s'; book.style.opacity=0;
+    setTimeout(()=>{ pf.turnToPage(0); lastIdx=0; upd(); book.style.opacity=1; },250);
+  };
+  function visible(){ // indices of real pages currently visible
+    const i=pf.getCurrentPageIndex(); loadNearby(i); const o=pf.getOrientation();
+    const idx = (o==='portrait'||i===0) ? [i] : (i%2? [i,i+1]:[i-1,i]);
+    return idx.filter(k=>pages[k]&&!pages[k].blank);
+  }
+  function upd(){
+    const v=visible().map(k=>pages[k].n);
+    count.textContent = v.length? v.join('–')+' / '+total : '— / '+total;
+    toCover.hidden = !visible().includes(pages.length-1);   // only on the Q888 back page
+    document.querySelectorAll('.thumbs button').forEach(b=>b.classList.toggle('cur',v.includes(b.dataset.n)));
+  }
+  // in single-page (phone) mode skip the blank spacer pages
+  const portrait=()=>pf.getOrientation()==='portrait';
+  let lastIdx=0;
+  pf.on('flip',e=>{
+    const i=e.data;
+    if(portrait() && pages[i] && pages[i].blank){       // landed on spacer by swipe
+      const j=i>=lastIdx? i+1 : i-1;
+      if(j>=0 && j<pages.length){ lastIdx=j; setTimeout(()=>{ pf.turnToPage(j); upd(); },0); return; }
+    }
+    lastIdx=i; upd();
+  });
+  pf.on('changeOrientation',upd); upd();
+
+  function go(dir){
+    if(!portrait()) return dir>0? pf.flipNext() : pf.flipPrev();
+    let j=pf.getCurrentPageIndex()+dir;
+    while(pages[j] && pages[j].blank) j+=dir;
+    if(j<0 || j>=pages.length) return;
+    lastIdx=j;
+    if(dir>0){ pf.flip(j); return; }
+    // the library cannot animate a backward flip in single-page mode: fade instead
+    book.style.transition='opacity .18s'; book.style.opacity=0;
+    setTimeout(()=>{ pf.turnToPage(j); upd(); book.style.opacity=1; },180);
+  }
+  document.getElementById('prev').onclick=()=>go(-1);
+  document.getElementById('next').onclick=()=>go(1);
+
+  // thumbnails
+  const th=document.getElementById('thumbs');
+  pages.forEach((p,i)=>{ if(p.blank) return;
+    const b=document.createElement('button'); b.dataset.n=p.n; b.setAttribute('aria-label', p.n==='CR' ? 'Credits' : 'Page '+p.n);
+    b.innerHTML='<img loading="lazy" src="pages/thumb/'+p.f+'" alt=""><span>'+p.n+'</span>';
+    b.onclick=()=>{ loadNearby(i); pf.turnToPage(i); upd(); th.classList.remove('open'); };
+    th.appendChild(b);
+  });
+  document.getElementById('indexBtn').onclick=()=>th.classList.toggle('open');
+
+  // ---------- zoom ----------
+  const Z=document.getElementById('zoom'), zi=document.getElementById('zimg'), zl=document.getElementById('zload');
+  let zk=0, s=1, tx=0, ty=0, fitS=1;
+  const real = pages.map((p,i)=>i).filter(i=>!pages[i].blank);
+  function apply(){ zi.style.transform=`translate(${tx}px,${ty}px) scale(${s})`; }
+  function resetView(){
+    const W=innerWidth,H=innerHeight, w=zi.naturalWidth,h=zi.naturalHeight;
+    fitS=Math.min(W*.94/w,(H-120)/h); s=fitS; tx=(W-w*s)/2; ty=(H-h*s)/2+10; apply();
+  }
+  function openZoom(k){
+    zk=k; Z.classList.add('open'); zl.style.display='flex'; zi.style.opacity=0;
+    document.getElementById('zcount').textContent=pages[k].n+' / '+total;
+    zi.onload=()=>{ zl.style.display='none'; zi.style.opacity=1; resetView(); };
+    zi.src=zoomSrc(pages[k].f);
+  }
+  function closeZoom(){ Z.classList.remove('open'); }
+  function step(d){ const j=real.indexOf(zk)+d; if(j>=0&&j<real.length){ openZoom(real[j]); pf.turnToPage(real[j]); upd(); } }
+  document.getElementById('zclose').onclick=closeZoom;
+  document.getElementById('zprev').onclick=()=>step(-1);
+  document.getElementById('znext').onclick=()=>step(1);
+  document.getElementById('zoomBtn').onclick=()=>{ const v=visible(); if(v.length) openZoom(v[0]); };
+
+  function zoomAt(f,cx,cy){ const ns=Math.min(Math.max(s*f,fitS*.8),fitS*8); tx=cx-(cx-tx)*ns/s; ty=cy-(cy-ty)*ns/s; s=ns; apply(); }
+  Z.addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY); },{passive:false});
+  const pts=new Map(); let last=null;
+  Z.addEventListener('pointerdown',e=>{ if(e.target.closest('.btn')) return; Z.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); last=null; Z.style.cursor='grabbing'; });
+  Z.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return;
+    const p=pts.get(e.pointerId);
+    if(pts.size===1){ tx+=e.clientX-p.x; ty+=e.clientY-p.y; apply(); }
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y), cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+      if(last){ zoomAt(d/last.d,cx,cy); tx+=cx-last.cx; ty+=cy-last.cy; apply(); } last={d,cx,cy}; }
+  });
+  const up=e=>{ pts.delete(e.pointerId); last=null; Z.style.cursor='grab'; };
+  Z.addEventListener('pointerup',up); Z.addEventListener('pointercancel',up);
+  Z.addEventListener('dblclick',e=>{ if(s>fitS*1.2) resetView(); else zoomAt(2.5,e.clientX,e.clientY); });
+  addEventListener('resize',()=>{ if(Z.classList.contains('open')) resetView(); });
+
+  // double-click a page in the book to zoom it
+  book.addEventListener('dblclick',e=>{
+    const v=visible(); if(!v.length) return;
+    const r=book.getBoundingClientRect();
+    openZoom(v.length>1 && e.clientX>r.left+r.width/2 ? v[1] : v[0]);
+  });
+
+  // Phone held sideways: controls show briefly, then on every tap
+  const app=document.querySelector('.app'), sideways=matchMedia('(max-height:520px) and (orientation:landscape) and (pointer:coarse)');
+  let uiTimer=0, tap=null;
+  function showUi(on){ clearTimeout(uiTimer); app.classList.toggle('show-ui',on); if(on) uiTimer=setTimeout(()=>showUi(false),3500); }
+  const stage=document.querySelector('.stage');
+  stage.addEventListener('pointerdown',e=>{ tap={x:e.clientX,y:e.clientY,t:e.timeStamp}; });
+  stage.addEventListener('pointerup',e=>{
+    if(sideways.matches && tap && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10 && e.timeStamp-tap.t<400) showUi(!app.classList.contains('show-ui'));
+    tap=null;
+  });
+  // Using a control keeps them visible a little longer
+  app.querySelectorAll('header,footer').forEach(bar=>bar.addEventListener('click',()=>{ if(sideways.matches) showUi(true); }));
+  sideways.addEventListener('change',()=>showUi(sideways.matches));
+  if(sideways.matches) showUi(true);
+
+  const fullBtn=document.getElementById('fullBtn');
+  if(document.fullscreenEnabled){
+    fullBtn.hidden=false;
+    fullBtn.onclick=()=>document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
+    document.addEventListener('fullscreenchange',()=>{ fullBtn.textContent=document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+  }
+
+  // credits dialog
+  const CR=document.getElementById('credits'), crBtn=document.getElementById('creditsBtn');
+  function openCredits(){ CR.classList.add('open'); document.getElementById('creditsClose').focus(); }
+  function closeCredits(){ if(!CR.classList.contains('open')) return; CR.classList.remove('open'); crBtn.focus(); }
+  crBtn.onclick=openCredits;
+  document.getElementById('creditsClose').onclick=closeCredits;
+  CR.addEventListener('click',e=>{ if(e.target===CR) closeCredits(); });
+
+  addEventListener('keydown',e=>{
+    if(CR.classList.contains('open')){ if(e.key==='Escape') closeCredits(); return; }
+    if(Z.classList.contains('open')){
+      if(e.key==='Escape') closeZoom(); else if(e.key==='ArrowLeft') step(-1); else if(e.key==='ArrowRight') step(1);
+      else if(e.key==='+'||e.key==='=') zoomAt(1.3,innerWidth/2,innerHeight/2); else if(e.key==='-') zoomAt(1/1.3,innerWidth/2,innerHeight/2);
+      return;
+    }
+    if(e.key==='ArrowLeft') go(-1); else if(e.key==='ArrowRight') go(1);
+    else if(e.key==='Escape'){ th.classList.remove('open'); closeCredits(); }
+  });
+})();
+</script>
+</body>
+</html>

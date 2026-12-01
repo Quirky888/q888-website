@@ -52,16 +52,24 @@ const selectedSystems = [
   },
   {
     code: "06",
+    name: "Digital drawings & handmade collages",
+    desc: "Selected images and unique physical objects, with source photographs, stories and recorded processes.",
+    status: "Selected practice",
+    href: "/selected-practice/",
+    featured: true,
+    signal: "cyan",
+  },
+  {
+    code: "07",
     name: "Q888 Digital DNA — DO NOT BECOME ME",
     desc: "A live five-stage web artwork testing how an artist can set a condition for contact with a future AI system without becoming a fixed profile to optimise.",
     status: "One gene implemented: Protected Residue · Prototype live",
     href: "/prototype/",
-    featured: true,
     documentHref: "/docs/Q888_Digital_DNA_Development_Draft_July_2026.pdf",
     signal: "magenta",
   },
   {
-    code: "07",
+    code: "08",
     name: "Aero V1",
     desc: "A performance artefact for reducing drag through belief, style-watts and atmospheric fiction.",
     status: "Deployed",
@@ -69,7 +77,7 @@ const selectedSystems = [
     signal: "clay",
   },
   {
-    code: "08",
+    code: "09",
     name: "Nar-Mail Express",
     desc: "An interdimensional postal service where messages arrive when you are ready.",
     status: "Delivering",
@@ -77,7 +85,7 @@ const selectedSystems = [
     signal: "cyan",
   },
   {
-    code: "09",
+    code: "10",
     name: "Afterlife Contract",
     desc: "Pre-notarised paperwork for the deceased: things that may outlive you, regulated anyway.",
     status: "Open for signing",
@@ -85,7 +93,7 @@ const selectedSystems = [
     signal: "clay",
   },
   {
-    code: "10",
+    code: "11",
     name: "Dyno Milk",
     desc: "A bio-dairy future product for status, satire and interdimensional wealth signalling.",
     status: "Phase 4",
@@ -93,7 +101,7 @@ const selectedSystems = [
     signal: "lime",
   },
   {
-    code: "11",
+    code: "12",
     name: "Chromatic Sovereignty Treaty",
     desc: "An intergalactic legal accord governing the balance between The Void and The Singularity.",
     status: "Ratified",
@@ -101,7 +109,7 @@ const selectedSystems = [
     signal: "clay",
   },
   {
-    code: "12",
+    code: "13",
     name: "Artificial Entelechy",
     desc: "An artistic research framework for allowing fragments to become worlds.",
     status: "In progress",
@@ -109,11 +117,19 @@ const selectedSystems = [
     signal: "lime",
   },
   {
-    code: "13",
+    code: "14",
     name: "The Right to a Narrative Reset",
     desc: "A proposal allowing continuing television stories to reconsider their direction without erasing the version that already exists.",
     status: "Public proposal · petition open",
     href: "/narrative-reset/",
+    signal: "clay",
+  },
+  {
+    code: "15",
+    name: "Огонёк — Le silence de l’oiseau",
+    desc: "An altered photobook combining found press from 1991, photography and drawing.",
+    status: "2026 · Physical book and online reader",
+    href: "/ogonek/",
     signal: "clay",
   },
 ];
@@ -435,6 +451,7 @@ const disputedChronology = [
           materials with their own identities, histories and rules. First
           prototype: <a href="/dink/">Digital Ink</a>.
           <a href="#earth" data-version-link="earth">Need the plain CV? Earth version →</a>
+          <a href="/selected-practice/">Selected Practice — images, stories and process</a>
         </p>
         <aside class="bureaucracy-notice" aria-label="Why this dossier exists">
           <p class="bureaucracy-notice-label">
@@ -614,7 +631,7 @@ const disputedChronology = [
           </h2>
         </div>
         <p>
-          Six main fragments, seven more behind the button. Evidence of what, exactly, remains under review.
+          Six main fragments, nine more behind the button. <a href="/selected-practice/">Selected Practice</a> brings together images, stories and process.
         </p>
       </div>
       <div class="section-content work-list">
@@ -3859,7 +3876,7 @@ const disputedChronology = [
   }
 
   .work-more-label::before {
-    content: "+ Show seven more fragments";
+    content: "+ Show nine more fragments";
   }
 
   .work-more-toggle:checked ~ .work-more-label::before {

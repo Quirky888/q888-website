@@ -2,14 +2,16 @@
 /**
  * SubPageNav — Hyper-minimalist "Focus Mode" mobile navigation.
  *
- * Renders two floating buttons:
+ * Renders floating buttons:
  *   Back (←)  — bottom-left  — secondary action
  *   Close (✕) — bottom-right — primary action (escape to home)
+ *   Map       — above Close  — opens Q-Line, the site map (omitted on the map itself)
  *
  * Only visible on mobile/tablet (< 768px).
  * Desktop defers to SlimNav.
  * Hidden when `.is-viewer-open` is active (artwork viewer / gallery is fullscreen).
  */
+const onMap = Astro.url.pathname === "/q-line/";
 ---
 
 <div data-subpage-nav class="spn-root">
@@ -57,6 +59,18 @@
       <line x1="6" y1="6" x2="18" y2="18" />
     </svg>
   </button>
+
+  <!-- Q-Line map: above Close, quieter than it -->
+  {!onMap && (
+    <a href="/q-line/" class="spn-btn spn-map" aria-label="Q-Line, a map of this site" title="Q-Line">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="17" height="17" rx="3" />
+        <path d="M5 14h4l2-5h4" />
+        <circle cx="5" cy="14" r="1.4" fill="currentColor" />
+        <circle cx="15" cy="9" r="1.4" fill="currentColor" />
+      </svg>
+    </a>
+  )}
 </div>
 
 <script>
@@ -206,6 +220,18 @@
     opacity: 1;
   }
 
+  /* Map: stacked above Close (44px button + 0.75rem gap), same quiet look as Back */
+  .spn-map {
+    bottom: calc(max(1.25rem, env(safe-area-inset-bottom, 0px)) + 44px + 0.75rem);
+    right: max(1.25rem, env(safe-area-inset-right, 0px));
+    background: rgba(0, 0, 0, 0.60);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    opacity: 0.82;
+    text-decoration: none;
+  }
+
   /*
    * ── Landscape adaptation ──
    *
@@ -223,11 +249,19 @@
       bottom: max(0.6rem, env(safe-area-inset-bottom, 0px));
       right: max(1.5rem, env(safe-area-inset-right, 0px));
     }
+    .spn-map {
+      bottom: calc(max(0.6rem, env(safe-area-inset-bottom, 0px)) + 44px + 0.75rem);
+      right: max(1.5rem, env(safe-area-inset-right, 0px));
+    }
   }
 
   /* ── Pointer/hover enhancement (non-touch devices) ── */
   @media (hover: hover) {
     .spn-back:hover {
+      background: rgba(0, 0, 0, 0.80);
+      opacity: 1;
+    }
+    .spn-map:hover {
       background: rgba(0, 0, 0, 0.80);
       opacity: 1;
     }

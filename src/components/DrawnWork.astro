@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import { practiceImage } from '../lib/practiceImage';
+import type { PracticeWork } from '../data/selectedPractice';
+interface Props { work: PracticeWork; eager?: boolean; href?: string; rate?: number; }
+const { work, eager = false, href, rate = 1 } = Astro.props;
+const Stage = href ? 'a' : 'div';
+---
+<!-- DNA: the photograph and the drawing share one place. The recording plays inside the work, not in a player beside it. -->
+<div class="drawn" data-drawn data-drawn-rate={rate * (work.pace ?? 1)}>
+  <Stage class="drawn-stage" href={href} aria-label={href ? `${work.title}: story` : undefined}>
+    <Image {...practiceImage(work.image)} alt={work.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+    <video muted playsinline preload="none" data-src={`/videos/practice/${work.drawn}.mp4`} data-src-phone={`/videos/practice/${work.drawn}-m.mp4`} aria-hidden="true" tabindex="-1"></video>
+  </Stage>
+  <!-- Shown by the script: without JavaScript the finished drawing simply stays in place. -->
+  <div class="drawn-controls" data-drawn-controls hidden>
+    <button type="button" data-drawn-toggle aria-label={`Play the drawing process of ${work.title}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="drawn-icon-play" d="M8 5v14l11-7z" /><path class="drawn-icon-pause" d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
+    </button>
+    <span aria-hidden="true">Photo</span>
+    <input type="range" min="0" max="1000" value="1000" aria-label={`${work.title}: from photograph to drawing`} aria-valuetext="Finished drawing" />
+    <span aria-hidden="true">Drawing</span>
+  </div>
+</div>
+
+<style>
+  /* Pages set --drawn-width; a plain width rule would lose to this scoped one. */
+  .drawn { width: var(--drawn-width, min(100%, 66svh)); }
+  .drawn-stage { position: relative; display: block; aspect-ratio: 3 / 4; background: #000; }
+  .drawn-stage :global(img), .drawn-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .drawn-stage video { opacity: 0; background: #000; transition: opacity 900ms ease; pointer-events: none; }
+  .drawn.is-drawing .drawn-stage video { opacity: 1; transition-duration: 250ms; }
+  .drawn-stage:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .drawn-controls { display: flex; align-items: center; gap: .75rem; margin-top: .5rem; color: var(--text-muted); font: .75rem/1.5 var(--font-door-mono); }
+  .drawn-controls[hidden] { display: none; }
+  .drawn-controls button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; padding: 0; border: 0; background: none; color: var(--text-ink); cursor: pointer; }
+  .drawn-controls svg { width: 20px; height: 20px; fill: currentColor; }
+  .drawn-icon-pause, .drawn.is-playing .drawn-icon-play { display: none; }
+  .drawn.is-playing .drawn-icon-pause { display: inline; }
+  .drawn-controls input { flex: 1; min-width: 0; height: 44px; margin: 0; background: none; appearance: none; cursor: ew-resize; touch-action: pan-y; }
+  .drawn-controls input::-webkit-slider-runnable-track { height: 1px; background: var(--text-muted); }
+  .drawn-controls input::-moz-range-track { height: 1px; background: var(--text-muted); }
+  /* A square bubble, like the homepage cursor. */
+  .drawn-controls input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6.5px; border: 1.5px solid var(--text-ink); border-radius: 4px; background: var(--bg-fog); }
+  .drawn-controls input::-moz-range-thumb { width: 11px; height: 11px; border: 1.5px solid var(--text-ink); border-radius: 4px; background: var(--bg-fog); }
+  .drawn-controls :focus-visible { outline: 2px solid var(--text-ink); outline-offset: 2px; }
+  @media (max-height: 520px) and (orientation: landscape) { .drawn-controls > span { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .drawn-stage video { transition: none; } }
+</style>
+
+<script>
+  import { initDrawnWorks } from '../scripts/drawnWork';
+  initDrawnWorks();
+</script>
