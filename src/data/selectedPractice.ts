@@ -31,10 +31,10 @@ export const practiceWorks: PracticeWork[] = [
   {
     slug: 'baba-yagas-house', title: 'Baba Yaga’s House', group: 'drawing', image: 'baba-yaga',
     alt: 'A red wooden house transformed with white drawn patterns, a heart on the roof and clawed legs.',
-    medium: 'Digital drawing in Procreate over photography',
+    year: '2026', medium: 'Digital drawing in Procreate over photography',
     summary: 'A house in Ventspils remembers it has legs.',
     story: [
-      'In the fairy tales, Baba Yaga’s house walks around the forest on chicken legs. I found this one in Ventspils, Latvia, standing very still and pretending to be an ordinary house.',
+      'In the fairy tales, Baba Yaga’s house walks around the forest on chicken legs. In autumn 2026 I found this one in Ventspils, Latvia, standing very still and pretending to be an ordinary house.',
       'I photographed it, then drew over the photograph in Procreate until the fairy tale came out. First the patterns, then the legs.',
     ],
     drawn: 'baba-yaga-drawn',
@@ -111,9 +111,9 @@ export const practiceWorks: PracticeWork[] = [
   },
   {
     slug: 'special-delivery', title: 'Special Delivery', group: 'collage', image: 'special-delivery',
-    object: 'special-delivery-object',
+    object: 'special-delivery-object', widthCm: 14.8,
     alt: 'Two X-ray figures kissing, overlaid with a red service slogan, yellow Russian text about nuclear equipment and a Royal Mail logo.',
-    medium: 'Physical collage, magazine and leaflet cut-outs',
+    medium: 'Physical collage, magazine and leaflet cut-outs', dimensions: 'A5 · 21 × 14.8 cm',
     summary: 'An X-ray kiss, delivered with nuclear automation equipment.',
     story: [
       'Two X-ray figures kiss. A Royal Mail leaflet promises “To deliver a better all-round service”.',
