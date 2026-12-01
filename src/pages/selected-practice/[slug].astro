@@ -1,74 +1,99 @@
 ---
 import PracticeLayout from '../../layouts/PracticeLayout.astro';
 import PracticeImage from '../../components/PracticeImage.astro';
-import { practiceWorks, stickerStories } from '../../data/selectedPractice';
+import DrawnWork from '../../components/DrawnWork.astro';
+import { storyWorks, stickerStories } from '../../data/selectedPractice';
 import images from '../../data/practiceImages.json';
 import type { PracticeWork } from '../../data/selectedPractice';
-export function getStaticPaths() { return practiceWorks.map(work => ({params: {slug: work.slug}, props: {work}})); }
+export function getStaticPaths() { return storyWorks.map(work => ({params: {slug: work.slug}, props: {work}})); }
 interface Props { work: PracticeWork; }
 const { work } = Astro.props;
-const next = practiceWorks[(practiceWorks.findIndex(item => item.slug === work.slug) + 1) % practiceWorks.length];
+const following = storyWorks[(storyWorks.findIndex(item => item.slug === work.slug) + 1) % storyWorks.length];
+// Огонёк has its own page; the route goes stickers → book → Digital Ink.
+const next = work.slug === 'handmade-nonsense'
+  ? { href: '/ogonek/', title: 'Огонёк' }
+  : { href: `/selected-practice/${following.slug}/`, title: following.title };
+const backTo = { drawing: 'drawings', collage: work.object ? 'collages' : 'stickers', interactive: 'doors' }[work.group];
 ---
-<PracticeLayout title={`${work.title} — Q888 Selected Practice`} description={work.summary} image={images[work.image].src}>
-  <a class="practice-back" href={`/selected-practice/#${work.group === 'drawing' ? 'drawings' : work.group === 'collage' ? 'collages' : work.slug === 'digital-ink-flower' ? 'digital-ink' : 'map'}`}>Back to Selected Practice</a>
-  <header class="practice-detail-hero">
-    <h1>{work.title}</h1>
-    <p class="practice-meta">{[work.year, work.medium].filter(Boolean).join(' · ')}</p>
-    <p class="practice-lead">{work.summary}</p>
-  </header>
-  <div class="practice-work-body">
-    <figure><PracticeImage image={work.image} alt={work.alt} eager zoom /><figcaption class="practice-caption">{work.title}{work.year && `, ${work.year}`}</figcaption></figure>
-    <section class="practice-story" aria-labelledby="story-title">
-      <h2 id="story-title">The story</h2>
-      {work.story.map(paragraph => <p>{paragraph}</p>)}
-      {work.dimensions && <p class="practice-meta">{work.dimensions}</p>}
-      {work.links && <div class="practice-actions">{work.links.map(link => <a href={link.href}>{link.label}</a>)}</div>}
-    </section>
-  </div>
-  {work.source && <section class="practice-comparison" data-practice-compare aria-labelledby="source-title">
-    <h2 id="source-title">From photograph to drawing</h2>
-    <div class="practice-compare-controls" role="group" aria-label="Choose source photograph or finished drawing">
-      <button type="button" data-compare-choice="source" aria-pressed="true" aria-controls="compare-source">Original photograph</button>
-      <button type="button" data-compare-choice="finished" aria-pressed="false" aria-controls="compare-finished">Finished drawing</button>
+<PracticeLayout title={`${work.title} — Q888 Selected Practice`} description={work.summary} image={images[work.image].src} tone={work.group === 'collage' ? 'paper' : 'dark'}>
+  <a class="practice-back" href={`/selected-practice/#${backTo}`}>← Selected Practice</a>
+  <article class="practice-work">
+    <div class:list={['practice-work-media', { 'is-object': work.object }]}>
+      {work.drawn
+        ? <>
+            <DrawnWork work={work} eager rate={0.75} />
+            <div class="practice-actions">
+              <button type="button" data-artwork-zoom={images[work.image].src} data-artwork-alt={work.alt}>Enlarge drawing</button>
+              {work.source && <button type="button" data-artwork-zoom={images[work.source.image].src} data-artwork-alt={work.source.caption}>Enlarge photograph</button>}
+            </div>
+          </>
+        : <PracticeImage image={work.object ?? work.image} alt={work.alt} eager zoom />}
     </div>
-    <figure id="compare-source" data-compare-panel="source"><PracticeImage image={work.source.image} alt={work.source.caption} zoom /><figcaption class="practice-caption">{work.source.caption}</figcaption></figure>
-    <figure id="compare-finished" data-compare-panel="finished" hidden><PracticeImage image={work.image} alt={work.alt} zoom /><figcaption class="practice-caption">{work.title} · finished drawing</figcaption></figure>
-  </section>}
-  {work.video && <section class="practice-process" aria-labelledby="process-title">
-    <h2 id="process-title">{work.video.label}</h2>
-    <video controls playsinline preload="none" poster={images[work.image].src} aria-label={`${work.title}: ${work.video.label}`}>
+    <div class="practice-work-text">
+      <h1>{work.title}</h1>
+      <p class="practice-lead">{work.summary}</p>
+      {work.story.map(paragraph => <p>{paragraph}</p>)}
+      <dl class="practice-facts">
+        {work.year && <div><dt>Year</dt><dd>{work.year}</dd></div>}
+        <div><dt>Medium</dt><dd>{work.medium}</dd></div>
+        {work.dimensions && <div><dt>Size</dt><dd>{work.dimensions}</dd></div>}
+        {work.credits && <div><dt>Credits</dt>{work.credits.map(credit => <dd>{credit}</dd>)}</div>}
+      </dl>
+      {work.links && <div class="practice-actions">{work.links.map(link => <a href={link.href}>{link.label} →</a>)}</div>}
+    </div>
+  </article>
+
+  {work.video && <section class="practice-recording" aria-labelledby="recording-title">
+    <video controls playsinline preload="none" width="1280" height="1708" poster={images[work.image].src} aria-label={`${work.title}: ${work.video.label}`}>
       <source src={`/videos/practice/${work.video.src}.mp4`} type="video/mp4" />
       <p>Your browser cannot play this video. <a href={`/videos/practice/${work.video.src}.mp4`}>Open the recording</a>.</p>
     </video>
-    <p class="practice-caption">{work.video.note}</p>
-    {work.fullVideo && <details>
-      <summary>The longer process recording · 23 minutes</summary>
-      <p>The longer recording preserves more of the development of the drawing. It loads only when you choose to play it.</p>
-      <video controls playsinline preload="none" poster={images[work.image].src} aria-label="Interdimensional Self Portrait: longer process recording">
-        <source src={`/videos/practice/${work.fullVideo}.mp4`} type="video/mp4" />
-        <p><a href={`/videos/practice/${work.fullVideo}.mp4`}>Open the longer recording</a>.</p>
-      </video>
-    </details>}
+    <div>
+      <h2 id="recording-title">{work.video.label}</h2>
+      <p>{work.video.note}</p>
+    </div>
   </section>}
-  {work.slug === 'handmade-nonsense' && <section class="practice-section" aria-labelledby="sticker-stories-title">
-    <header class="practice-sticker-intro">
+
+  {work.fullVideo && <details class="practice-long">
+    <summary>Watch the longer recording · 23 minutes</summary>
+    <video controls playsinline preload="none" poster={images[work.image].src} aria-label={`${work.title}: longer process recording`}>
+      <source src={`/videos/practice/${work.fullVideo}.mp4`} type="video/mp4" />
+      <p><a href={`/videos/practice/${work.fullVideo}.mp4`}>Open the longer recording</a>.</p>
+    </video>
+  </details>}
+
+  {work.slug === 'handmade-nonsense' && <section class="practice-wall" aria-labelledby="sticker-stories-title">
+    <header>
       <h2 id="sticker-stories-title">Sixteen small histories</h2>
-      <p>Selected works from the November 2026 archive. Titles are working titles. Dates printed on found material belong to that material; they are not dates of making. Some photographs are details from a collection view.</p>
+      <p>Open one for the translation. Titles are working titles, and printed dates belong to the found material.</p>
     </header>
-    <div class="practice-stickers">{stickerStories.map(sticker => <article>
-      <PracticeImage image={sticker.image} alt={`${sticker.title}: handmade collage sticker with the inscription ${sticker.inscription}`} zoom />
-      <h3>{sticker.title}</h3><blockquote>{sticker.inscription}</blockquote><p>{sticker.story}</p>
-    </article>)}</div>
+    {/* Native details: every translation is still readable without JavaScript. */}
+    <div class="practice-wall-grid">{stickerStories.map(sticker => (
+      <details id={sticker.id} name="sticker" style={`--ratio:${images[sticker.image].width / images[sticker.image].height}`}>
+        <summary>
+          <PracticeImage image={sticker.image} alt="" />
+          <span>{sticker.title}</span>
+        </summary>
+        <div class="practice-note">
+          <p class="practice-inscription">{sticker.inscription}</p>
+          <p>{sticker.story}</p>
+        </div>
+      </details>
+    ))}</div>
   </section>}
-  <nav class="practice-next practice-actions" aria-label="Continue exploring"><a href={`/selected-practice/${next.slug}/`}>Next: {next.title}</a><a href="/selected-practice/">All selected works</a></nav>
+
+  <nav class="practice-next" aria-label="Continue exploring"><a href={next.href}><span>Next</span>{next.title} →</a></nav>
+
   <script>
-    document.querySelectorAll<HTMLElement>('[data-practice-compare]').forEach(comparison => {
-      const buttons = comparison.querySelectorAll<HTMLButtonElement>('[data-compare-choice]');
-      const panels = comparison.querySelectorAll<HTMLElement>('[data-compare-panel]');
-      buttons.forEach(button => button.addEventListener('click', () => {
-        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-        panels.forEach(panel => { panel.hidden = panel.dataset.comparePanel !== button.dataset.compareChoice; });
-      }));
-    });
+    // A sticker chosen on the overview arrives here already open.
+    const openSticker = () => {
+      const sticker = location.hash.startsWith('#sticker-') && document.getElementById(location.hash.slice(1));
+      if (sticker instanceof HTMLDetailsElement) {
+        sticker.open = true;
+        sticker.scrollIntoView({ block: 'center' });
+      }
+    };
+    openSticker();
+    window.addEventListener('hashchange', openSticker);
   </script>
 </PracticeLayout>

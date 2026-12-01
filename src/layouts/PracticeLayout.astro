@@ -4,8 +4,16 @@ import SlimNav from '../components/SlimNav.astro';
 import SubPageNav from '../components/SubPageNav.astro';
 import SystemMeta from '../components/SystemMeta.astro';
 import '../styles/practice.css';
-interface Props { title: string; description: string; image?: string; }
-const { title, description, image } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  /** Drawings and the book hang on black; paper objects lie on the fog. */
+  tone?: 'paper' | 'dark';
+  /** Full-width page: each section brings its own .practice-wrap. */
+  wide?: boolean;
+}
+const { title, description, image, tone = 'paper', wide = false } = Astro.props;
 const meta = [
   {field: 'practice', label: 'PRACTICE', value: 'Q888', width: 4},
   {field: 'place', label: 'PLACE', value: 'EDINBURGH', width: 9},
@@ -16,12 +24,12 @@ const meta = [
   <SlimNav />
   <SubPageNav />
   <div class="practice-top-meta"><SystemMeta position="top" customItems={meta} /></div>
-  <main class="practice-shell" id="main-content"><slot /></main>
-  <footer class="practice-footer">
+  <main class:list={['practice-shell', { 'practice-wrap': !wide, 'is-wide': wide }]} id="main-content" data-practice-tone={tone}><slot /></main>
+  <footer class="practice-footer practice-wrap">
     <span>Q888 · Alexander Sestakovs · Edinburgh</span>
-    <a href="mailto:hello@q888.space">hello@q888.space</a>
+    <a href="/selected-practice/">Selected Practice</a>
   </footer>
-  <SystemMeta position="bottom" customItems={meta} />
+  <div class="practice-bottom-meta"><SystemMeta position="bottom" customItems={meta} /></div>
   <dialog class="practice-lightbox" aria-label="Enlarged artwork" data-practice-lightbox>
     <form method="dialog"><button type="submit" autofocus>Close</button></form>
     <img alt="" data-lightbox-image />

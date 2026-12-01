@@ -101,7 +101,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 <div class="app">
   <header>
     <div>
-      <div class="meta"><a href="/selected-practice/">Q888 / Selected Practice</a> / altered book</div>
+      <div class="meta"><a href="/ogonek/">← Q888 / Огонёк</a> / altered book</div>
       <h1>Огонёк <em>— le silence de l’oiseau</em></h1>
       <div class="meta byline">Q888 with Anne-Sophie Costenoble · Jean-François Spricigo · «Огонёк» 1991</div>
       <p class="intro">This started as a quiet photobook I bought in Tbilisi because I loved the black paper. Then I began gluing in bits of <em>Ogonyok</em> from 1991, some modern magazine cut-outs and my own drawings, mostly to see what would feel funny together.</p>
@@ -117,7 +117,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 
   <main class="stage">
     <div class="bookwrap"><div id="book"></div></div>
-    <p class="meta rotate-tip">↻ Turn your phone sideways for a bigger view</p>
+    <p class="meta rotate-tip">Swipe to turn · ↻ sideways for the full spread</p>
   </main>
 
   <footer>
@@ -216,21 +216,25 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
   loadNearby(0);
 
   const ASPECT = 1.4535; // page width / height
+  // Upright phones read one page at a time; every other screen keeps two-page spreads, like the real book.
+  const uprightPhone=matchMedia('(max-width:640px) and (orientation:portrait)');
+  const pageMode=()=>uprightPhone.matches ? {usePortrait:true, minWidth:400} : {usePortrait:false, minWidth:120};
   const pf = new St.PageFlip(book,{
     width:700, height:Math.round(700/ASPECT), size:'stretch',
     minWidth:120, maxWidth:1100, minHeight:83, maxHeight:757,
-    showCover:true, usePortrait:false, mobileScrollSupport:false,   // always two-page spreads, like the real book
+    showCover:true, usePortrait:false, mobileScrollSupport:false,
     maxShadowOpacity:.45, flippingTime:matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 800, drawShadow:true, disableFlipByClick:true
   });
   pf.loadFromHTML(book.querySelectorAll('.page'));
+  Object.assign(pf.getSettings(), pageMode());   // after loading: the library also turns minWidth into a CSS minimum
 
   // fit the book inside the stage
   function fit(){
     const st=document.querySelector('.bookwrap').getBoundingClientRect();
-    const spreadW = Math.min(st.width, st.height*ASPECT*2);
+    const spreadW = Math.min(st.width, st.height*ASPECT*(uprightPhone.matches?1:2));
     book.style.width = Math.floor(spreadW)+'px';
   }
-  fit(); addEventListener('resize',()=>{fit(); pf.update && pf.update();});
+  fit(); pf.update(); addEventListener('resize',()=>{Object.assign(pf.getSettings(), pageMode()); fit(); pf.update();});
 
   const count=document.getElementById('count'), toCover=document.getElementById('toCover');
   toCover.onclick=()=>{

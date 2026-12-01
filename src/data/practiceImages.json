@@ -158,5 +158,20 @@
     "src": "/images/practice/ogonek-spread.webp",
     "width": 2000,
     "height": 688
+  },
+  "d59b-object": {
+    "src": "/images/practice/d59b-object.webp",
+    "width": 1250,
+    "height": 1800
+  },
+  "we-are-not-slaves-object": {
+    "src": "/images/practice/we-are-not-slaves-object.webp",
+    "width": 1300,
+    "height": 1930
+  },
+  "special-delivery-object": {
+    "src": "/images/practice/special-delivery-object.webp",
+    "width": 1264,
+    "height": 1800
   }
 }
