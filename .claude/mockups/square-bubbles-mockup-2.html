@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Square Bubbles — membrane × depth</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;650&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--ink:#edebe5;--muted:#98958c;--soft:#2a2926;--line:rgba(237,235,229,.34);
+  --haze:rgba(166,150,226,.10);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+.stage{position:fixed;inset:0;
+  background:radial-gradient(55% 50% at 50% 45%,var(--haze),transparent 72%),
+             radial-gradient(40% 40% at 18% 88%,rgba(237,235,229,.04),transparent 70%),var(--bg)}
+#c{position:absolute;inset:0;width:100%;height:100%}
+.nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+  padding:1.4rem clamp(1.25rem,4vw,3.5rem);font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;z-index:5}
+.nav a{color:var(--muted);text-decoration:none;padding:.5rem 0;border-bottom:1px solid transparent;transition:.3s}
+.nav a:hover,.nav a:focus-visible{color:var(--ink);border-color:var(--line);outline:none}
+.nav .l{display:flex;gap:1.6rem}
+.copy{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(1.25rem,4vw,3.5rem) 4.6rem;z-index:4;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;pointer-events:none}
+.eyebrow{font:11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font:650 clamp(2rem,5.2vw,4.4rem)/1 var(--display);letter-spacing:-.035em;margin-top:.7rem}
+h1 em{font:400 1em/1 var(--serif);font-style:italic;letter-spacing:-.01em}
+.sub{max-width:34ch;margin-top:.8rem;color:var(--muted);font:400 clamp(.95rem,1.3vw,1.1rem)/1.5 var(--display)}
+.meta{font:11px/1.9 var(--mono);letter-spacing:.08em;color:var(--muted);text-align:right}
+.meta b{color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:6px;height:6px;border-radius:2px;background:var(--ink);margin-right:.5em;animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (max-width:640px){.nav>a:last-child{display:none}.meta{text-align:left}.copy{padding-bottom:5.4rem}}
+/* mockup-only controls */
+.sw{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:4px;
+  border:1px solid var(--soft);border-radius:999px;background:rgba(10,10,11,.8);backdrop-filter:blur(8px)}
+.sw button{all:unset;cursor:pointer;font:11px/1 var(--mono);letter-spacing:.1em;padding:.6rem .85rem;border-radius:999px;color:var(--muted)}
+.sw button[aria-pressed=true]{background:var(--ink);color:#0a0a0b}
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <nav class="nav"><div class="l"><a href="#">← Q-Line</a><a href="#">Home</a></div><a href="#" style="pointer-events:none">SB–001</a></nav>
+  <div class="copy">
+    <div>
+      <p class="eyebrow">/square-bubbles · Layers</p>
+      <h1>Under <em>construction</em></h1>
+      <p class="sub">Worlds inside worlds. This one is still being built.</p>
+    </div>
+    <p class="meta"><span class="dot"></span>Membrane <b>stable</b><br>Dimensions <b id="dim">3.00</b><br>Opening date <b>subject to mutual agreement</b></p>
+  </div>
+</div>
+<div class="sw" role="group" aria-label="Mockup control: dimensions">
+  <button data-d="auto" aria-pressed="true">auto</button>
+  <button data-d="2" aria-pressed="false">2D</button>
+  <button data-d="3" aria-pressed="false">3D</button>
+  <button data-d="4" aria-pressed="false">4D</button>
+  <button data-d="5" aria-pressed="false">5D</button>
+  <button data-d="6" aria-pressed="false">6D</button>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const dimEl = document.getElementById('dim');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, dpr;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+
+  // ---- which dimension are we looking at? -----------------------------
+  const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const stops = [3, 4, 5, 6, 3, 2, 3], HOLD = 7, MOVE = 6, CYC = HOLD + MOVE;
+  function autoDim(t) {
+    const u = t % ((stops.length - 1) * CYC), i = Math.floor(u / CYC), r = u - i * CYC;
+    if (r < HOLD) return stops[i];
+    return stops[i] + (stops[i + 1] - stops[i]) * ease((r - HOLD) / MOVE);
+  }
+  let forced = null, d = 3;
+  document.querySelectorAll('.sw button').forEach(b => b.onclick = () => {
+    forced = b.dataset.d === 'auto' ? null : +b.dataset.d;
+    document.querySelectorAll('.sw button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+
+  // ---- pointer: the visitor can only tilt the view, not control the bubble
+  let px = 0, py = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5); ty = (e.clientY / innerHeight - .5); });
+
+  // ---- n-cube drawing ---------------------------------------------------
+  const NMAX = 6, DW = 4.4, CAM = 4;
+  // slow, different speed per rotation plane
+  const W_ = []; for (let i = 0; i < NMAX; i++) { W_[i] = []; for (let j = 0; j < NMAX; j++) W_[i][j] = .035 + .028 * ((i * 7 + j * 3) % 5); }
+
+  // layers = worlds inside worlds
+  const layers = [
+    { k: 1,    a: .42, ph: 0,   glow: true,  faces: .05 },
+    { k: .62,  a: .34, ph: 2.1, faces: .035 },
+    { k: .384, a: .26, ph: 4.3 },
+    { k: .238, a: .60, ph: 1.2, dashed: true }   // innermost: still unfinished
+  ];
+
+  // reusable buffers: no allocations inside the frame loop
+  const VX = new Float64Array(64), VY = new Float64Array(64), vec = new Float64Array(NMAX);
+  const CS = [];  for (let i = 0; i < NMAX; i++) { CS[i] = []; for (let j = 0; j < NMAX; j++) CS[i][j] = [1, 0]; }
+
+  // rounded quad: soft corners, so edges read as a bubble membrane
+  function roundQuad(ax, ay, bx, by, cx_, cy_, dx, dy, r) {
+    ctx.moveTo((ax + bx) / 2, (ay + by) / 2);
+    ctx.arcTo(bx, by, cx_, cy_, r); ctx.arcTo(cx_, cy_, dx, dy, r);
+    ctx.arcTo(dx, dy, ax, ay, r);   ctx.arcTo(ax, ay, bx, by, r);
+    ctx.closePath();
+  }
+
+  function drawLayer(L, t, n, s, dEff, S, cx, cy, yawC, yawS, pitC, pitS) {
+    const cnt = 1 << n;
+    // trig once per plane, not per vertex
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+      const m = Math.min(s[a], s[b]);
+      const ang = (t * W_[a][b] + L.ph * (1 + a * .3)) * m;
+      CS[a][b][0] = Math.cos(ang); CS[a][b][1] = Math.sin(ang);
+    }
+    for (let i = 0; i < cnt; i++) {
+      for (let k = 0; k < NMAX; k++) vec[k] = k < n ? ((i >> k) & 1 ? .5 : -.5) * s[k] * L.k : 0;
+      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+        if (s[a] < .001 || s[b] < .001) continue;
+        const c = CS[a][b][0], sn = CS[a][b][1], va = vec[a], vb = vec[b];
+        vec[a] = va * c - vb * sn; vec[b] = va * sn + vb * c;
+      }
+      for (let k = n - 1; k >= 3; k--) { const f = DW / (DW - vec[k] / L.k); for (let m = 0; m < k; m++) vec[m] *= f; }
+      const x = vec[0], y = vec[1], z = vec[2];
+      const x1 = x * yawC + z * yawS, z1 = -x * yawS + z * yawC;
+      const y1 = y * pitC - z1 * pitS, z2 = y * pitS + z1 * pitC;
+      const q = CAM / (CAM - z2);
+      VX[i] = cx + x1 * S * q; VY[i] = cy + y1 * S * q;
+    }
+    const dup = Math.pow(2, -(n - dEff));
+    const aLine = Math.min(1, L.a * dup * (n > 3 ? 1.15 : 1));
+    // corner softness: full for 2D/3D, fades out towards 4D so the higher shapes stay crisp and cheap
+    const soft = 1 - ease((dEff - 3.3) / .7);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 1;
+    ctx.setLineDash(L.dashed ? [3, 5] : []);
+
+    if (soft > .02 && n <= 4) {
+      // draw every 2-face as a rounded quad (membrane panes)
+      ctx.beginPath();
+      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+        if (s[b] < .02) continue;
+        for (let i = 0; i < cnt; i++) {
+          if ((i >> a) & 1 || (i >> b) & 1) continue;
+          const A = i, B = i | 1 << a, C = B | 1 << b, D = i | 1 << b;
+          const l1 = Math.hypot(VX[B] - VX[A], VY[B] - VY[A]), l2 = Math.hypot(VX[D] - VX[A], VY[D] - VY[A]);
+          // thickness of the face as seen: an edge-on face must not get a big radius (it spikes)
+          const cr = Math.abs((VX[B] - VX[A]) * (VY[D] - VY[A]) - (VY[B] - VY[A]) * (VX[D] - VX[A]));
+          const thick = cr / Math.max(l1, l2, 1e-6);
+          const r = Math.min(Math.min(l1, l2) * (n <= 2 ? .2 : .11) * soft, thick * .4);
+          if (r < .5) { ctx.moveTo(VX[A], VY[A]); ctx.lineTo(VX[B], VY[B]); ctx.lineTo(VX[C], VY[C]); ctx.lineTo(VX[D], VY[D]); ctx.closePath(); }
+          else roundQuad(VX[A], VY[A], VX[B], VY[B], VX[C], VY[C], VX[D], VY[D], r);
+        }
+      }
+      if (L.faces && n <= 3) { ctx.fillStyle = 'rgba(190,175,240,' + (L.faces * dup * 2.4) + ')'; ctx.fill(); }
+      ctx.strokeStyle = 'rgba(237,235,229,' + Math.min(1, aLine / (n - 1)) + ')';
+      if (L.glow && n <= 3) { ctx.shadowColor = 'rgba(166,150,226,.4)'; ctx.shadowBlur = 12; } 
+      ctx.stroke(); ctx.shadowBlur = 0;
+    } else {
+      // 5D / 6D: plain edges, no glow: stays smooth
+      ctx.beginPath();
+      for (let i = 0; i < cnt; i++) for (let b = 0; b < n; b++) {
+        if ((i >> b) & 1 || s[b] < .004) continue;
+        const j = i | 1 << b; ctx.moveTo(VX[i], VY[i]); ctx.lineTo(VX[j], VY[j]);
+      }
+      ctx.strokeStyle = 'rgba(237,235,229,' + aLine + ')'; ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  let last = performance.now(), T = 0;
+  function frame() {
+    const now = performance.now();
+    const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+    if (!reduce) T += dt;
+    const target = forced ?? (reduce ? 3 : autoDim(T));
+    d += (target - d) * (1 - Math.exp(-dt * (forced ? 2.2 : 6)));
+    px += (tx - px) * (1 - Math.exp(-dt * 2)); py += (ty - py) * (1 - Math.exp(-dt * 2));
+    dimEl.textContent = d.toFixed(2);
+
+    const n = Math.max(2, Math.min(NMAX, Math.ceil(d - 1e-3)));
+    const s = []; for (let k = 0; k < NMAX; k++) s[k] = k < 2 ? 1 : ease(d - k);
+    let dEff = 2; for (let k = 2; k < NMAX; k++) dEff += s[k];
+    // slow breathing, like the membrane in variant A
+    const breathe = 1 + .018 * Math.sin(T * .55);
+    const S = Math.min(W, H) * (W < 640 ? .46 : .31) * breathe * (1 - .11 * Math.max(0, dEff - 3));
+    const cx = W / 2, cy = H * .43;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    const yaw = px * .9 + .35, pit = py * .7 - .25, yC = Math.cos(yaw), yS = Math.sin(yaw), pC = Math.cos(pit), pS = Math.sin(pit);
+    for (const L of layers) drawLayer(L, T, n, s, dEff, S, cx, cy, yC, yS, pC, pS);
+    ctx.globalCompositeOperation = 'source-over';
+    if (!reduce || ++still < 90) requestAnimationFrame(frame); // reduced motion: settle, then stop
+  }
+  let still = 0;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

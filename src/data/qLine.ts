@@ -120,7 +120,7 @@ export const stations: QStation[] = [
   { id: "do-not-become-me", line: "layers", name: "Do Not Become Me", x: 340, y: 105, side: "r", href: "/prototype/", note: "A local-first contact protocol, rehearsed." },
   { id: "constitution", line: "layers", name: "Intergalactic Constitution", label: "Constitution", x: 300, y: 65, side: "r", href: "/constitution/", note: "A constitutional research archive that runs from Layer 1 to Layer 3." },
   { id: "research", line: "layers", name: "Research", x: 220, y: 65, side: "a", href: "/research/", note: "Artificial Entelechy, Adaptive Competence, Human Code." },
-  { id: "square-bubbles", line: "layers", name: "Square Bubbles", x: 140, y: 65, side: "b", status: "building", note: "The vocabulary of the Q888 universe. Under construction." },
+  { id: "square-bubbles", line: "layers", name: "Square Bubbles", x: 140, y: 65, side: "b", href: "/square-bubbles/", status: "building", note: "The vocabulary of the Q888 universe. Under construction." },
 
   // Ink
   { id: "contact", line: "ink", name: "Contact", x: 100, y: 298, side: "a", href: "/#contact", note: "Email and collaboration. Say hello." },

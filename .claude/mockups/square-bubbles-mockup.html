@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Square Bubbles — mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;650&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b; --ink:#edebe5; --muted:#98958c; --soft:#2a2926;
+  --line:rgba(237,235,229,.34); --line-faint:rgba(237,235,229,.14);
+  --haze:rgba(166,150,226,.10);   /* very pale Layers violet */
+  --milk:rgba(237,226,200,.10);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+.v{position:fixed;inset:0;display:none;overflow:hidden;
+  background:
+   radial-gradient(60% 50% at 50% 45%,var(--haze),transparent 70%),
+   radial-gradient(40% 40% at 20% 85%,rgba(237,235,229,.04),transparent 70%),
+   var(--bg)}
+.v.on{display:block}
+/* shared chrome */
+.nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+  padding:1.4rem clamp(1.25rem,4vw,3.5rem);font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;z-index:5}
+.nav a{color:var(--muted);text-decoration:none;padding:.5rem 0;border-bottom:1px solid transparent;transition:.3s}
+.nav a:hover,.nav a:focus-visible{color:var(--ink);border-color:var(--line);outline:none}
+.nav .l{display:flex;gap:1.6rem}
+.copy{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(1.25rem,4vw,3.5rem) 4.6rem;z-index:4;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap}
+.copy.center{justify-content:center;text-align:center;flex-direction:column;align-items:center;gap:.9rem}
+.eyebrow{font:11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font:650 clamp(2rem,5.2vw,4.4rem)/1 var(--display);letter-spacing:-.035em}
+h1 em{font:400 1em/1 var(--serif);letter-spacing:-.01em;font-style:italic}
+.sub{max-width:34ch;color:var(--muted);font:400 clamp(.95rem,1.3vw,1.1rem)/1.5 var(--display)}
+.meta{font:11px/1.9 var(--mono);letter-spacing:.08em;color:var(--muted);text-align:right}
+.meta b{color:var(--ink);font-weight:400}
+.dot{display:inline-block;width:6px;height:6px;border-radius:2px;background:var(--ink);margin-right:.5em;animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (max-width:640px){.nav>a:last-child{display:none}.meta{text-align:left}.copy{padding-bottom:5.4rem}}
+
+/* ---------- A · THE MEMBRANE ---------- */
+.a-stage{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:12vh}
+.a-bubble{position:relative;width:min(44vmin,400px);aspect-ratio:1;border:1px solid var(--line);border-radius:15%;
+  background:radial-gradient(120% 120% at 30% 20%,rgba(255,255,255,.07),transparent 55%),rgba(237,235,229,.015);
+  box-shadow:inset 0 0 70px rgba(166,150,226,.10),0 0 90px rgba(166,150,226,.06);
+  animation:a-breathe 11s ease-in-out infinite}
+@keyframes a-breathe{0%,100%{transform:scale(1) rotate(0);border-radius:15%}50%{transform:scale(1.035) rotate(1.2deg);border-radius:19%}}
+.a-bubble::before{content:"";position:absolute;inset:18%;border:1px dashed var(--line-faint);border-radius:12%;
+  animation:a-drift 17s ease-in-out infinite}
+@keyframes a-drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(9%,-6%) rotate(-5deg)}}
+.a-bubble i{position:absolute;width:5px;height:5px;border-radius:1px;background:var(--ink);opacity:.0;animation:a-spark 13s ease-in-out infinite}
+.a-bubble i:nth-child(1){left:38%;top:44%}
+.a-bubble i:nth-child(2){left:61%;top:58%;animation-delay:-5s}
+.a-bubble i:nth-child(3){left:49%;top:30%;animation-delay:-9s}
+@keyframes a-spark{0%,100%{opacity:0;transform:scale(.5)}45%,55%{opacity:.8;transform:scale(1)}}
+.a-far{position:absolute;width:min(11vmin,96px);aspect-ratio:1;border:1px solid var(--line-faint);border-radius:16%;
+  right:16%;top:24%;filter:blur(1.2px);animation:a-far 23s ease-in-out infinite}
+@keyframes a-far{0%,100%{transform:translate(0,0)}50%{transform:translate(-18px,14px) rotate(8deg)}}
+
+/* ---------- B · BRICKWORK (flat white surface) ---------- */
+.b-surface{position:absolute;left:0;right:0;top:56%;height:1px;background:linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 88%,transparent)}
+.b-surface::after{content:"";position:absolute;left:0;right:0;top:1px;height:22vh;
+  background:linear-gradient(var(--milk),transparent);filter:blur(2px)}
+.brick{position:absolute;bottom:calc(44% - 1px);border:1px solid var(--line);border-radius:12%;
+  background:rgba(237,235,229,.025);animation:settle 9s ease-in-out infinite}
+@keyframes settle{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.b-ghost{position:absolute;bottom:calc(44% - 1px);overflow:visible}
+.b-ghost rect{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.7;
+  animation:draw 12s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:.7}55%{stroke-dashoffset:0;opacity:.7}85%{stroke-dashoffset:0;opacity:.25}100%{stroke-dashoffset:1;opacity:0}}
+.b-tag{position:absolute;font:10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.b-tag::before{content:"";display:block;width:1px;height:18px;background:var(--line-faint);margin:0 auto .5rem}
+
+/* ---------- C · FIELD ---------- */
+#c-canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- D · PIXEL / GALAXY ---------- */
+.d-mask{position:absolute;inset:0;
+  -webkit-mask-image:radial-gradient(circle at 50% 45%,#000 8%,transparent 62%);mask-image:radial-gradient(circle at 50% 45%,#000 8%,transparent 62%)}
+.d-zoom{position:absolute;left:50%;top:45%;width:min(150vmin,1300px);aspect-ratio:1;margin:calc(min(150vmin,1300px)/-2) 0 0 calc(min(150vmin,1300px)/-2);animation:d-zoom 26s linear infinite}
+@keyframes d-zoom{from{transform:scale(1)}to{transform:scale(1.6129)}} /* 1/0.62 -> seamless */
+.d-lvl{position:absolute;inset:0;display:grid;place-items:center}
+.d-lvl>div{width:100%;height:100%;border:1px solid var(--line);border-radius:7%;display:grid;place-items:center}
+.d-lvl .in{width:62%;height:62%;display:grid;place-items:center}
+.d-core{position:absolute;left:50%;top:45%;width:clamp(40px,7vmin,64px);aspect-ratio:1;transform:translate(-50%,-50%);
+  border:1px dashed var(--ink);border-radius:14%;background:rgba(10,10,11,.7);display:grid;place-items:center;z-index:3}
+.d-core::after{content:"";width:22%;aspect-ratio:1;background:var(--ink);border-radius:1px;animation:pulse 4s ease-in-out infinite}
+.d-stage{position:absolute;inset:0}
+
+/* ---------- mockup switcher (not part of the design) ---------- */
+.sw{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;gap:4px;
+  padding:4px;border:1px solid var(--soft);border-radius:999px;background:rgba(10,10,11,.8);backdrop-filter:blur(8px)}
+.sw button{all:unset;cursor:pointer;font:11px/1 var(--mono);letter-spacing:.1em;padding:.6rem .9rem;border-radius:999px;color:var(--muted);white-space:nowrap}
+.sw button[aria-pressed=true]{background:var(--ink);color:#0a0a0b}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- A -->
+<section class="v on" id="A" aria-label="Variant A">
+  <nav class="nav"><div class="l"><a href="#">← Q-Line</a><a href="#">Home</a></div><a href="#" style="pointer-events:none">SB–001</a></nav>
+  <div class="a-stage"><div class="a-far"></div><div class="a-bubble"><i></i><i></i><i></i></div></div>
+  <div class="copy">
+    <div><p class="eyebrow">/square-bubbles · Layers</p><h1 style="margin-top:.7rem">Under <em>construction</em></h1>
+    <p class="sub" style="margin-top:.8rem">This world is still being built. Its inhabitants have not been consulted.</p></div>
+    <p class="meta"><span class="dot"></span>Membrane <b>stable</b><br>Qline connection <b>under construction</b><br>Opening date <b>subject to mutual agreement</b></p>
+  </div>
+</section>
+
+<!-- B -->
+<section class="v" id="B" aria-label="Variant B">
+  <nav class="nav"><div class="l"><a href="#">← Q-Line</a><a href="#">Home</a></div><a href="#" style="pointer-events:none">Phase 0</a></nav>
+  <div class="b-surface"></div>
+  <div class="brick" style="left:calc(50% - 250px);width:70px;height:70px;animation-delay:-1s"></div>
+  <div class="brick" style="left:calc(50% - 170px);width:110px;height:110px;animation-delay:-4s"></div>
+  <div class="brick" style="left:calc(50% - 50px);width:70px;height:70px;animation-delay:-6.5s"></div>
+  <div class="brick" style="left:calc(50% + 30px);width:46px;height:46px;animation-delay:-2.5s"></div>
+  <svg class="b-ghost" style="left:calc(50% + 86px)" width="130" height="130" viewBox="0 0 130 130" aria-hidden="true"><rect x=".5" y=".5" width="129" height="129" rx="15" pathLength="1"/></svg>
+  <span class="b-tag" style="left:calc(50% + 151px);bottom:calc(44% + 150px);transform:translateX(-50%)">next brick · being laid</span>
+  <div class="copy">
+    <div><p class="eyebrow">/square-bubbles · flat as possible</p><h1 style="margin-top:.7rem">Still being <em>laid</em></h1>
+    <p class="sub" style="margin-top:.8rem">One brick at a time. The surface is very flat. The bubbles are in no hurry.</p></div>
+    <p class="meta"><span class="dot"></span>Reality <b>exists</b><br>Local inhabitants <b>unconsulted</b><br>Opening date <b>subject to mutual agreement</b></p>
+  </div>
+</section>
+
+<!-- C -->
+<section class="v" id="C" aria-label="Variant C">
+  <canvas id="c-canvas"></canvas>
+  <nav class="nav"><div class="l"><a href="#">← Q-Line</a><a href="#">Home</a></div><a href="#" style="pointer-events:none">Observe only</a></nav>
+  <div class="copy center">
+    <p class="eyebrow">/square-bubbles</p>
+    <h1>Under <em>construction</em></h1>
+    <p class="sub" style="max-width:40ch">Independent worlds. When two take an interest in each other, something faint appears between them. Nobody is asked to join.</p>
+    <p class="meta" style="text-align:center"><span class="dot"></span>Membrane <b>stable</b> · Opening date <b>subject to mutual agreement</b></p>
+  </div>
+</section>
+
+<!-- D -->
+<section class="v" id="D" aria-label="Variant D">
+  <nav class="nav"><div class="l"><a href="#">← Q-Line</a><a href="#">Home</a></div><a href="#" style="pointer-events:none">SB–001</a></nav>
+  <div class="d-stage">
+    <div class="d-mask"><div class="d-zoom" id="d-zoom"></div></div>
+    <div class="d-core" aria-hidden="true"></div>
+  </div>
+  <div class="copy center">
+    <p class="eyebrow">/square-bubbles · Layers</p>
+    <h1>Under <em>construction</em></h1>
+    <p class="sub" style="max-width:40ch">Worlds inside worlds. The innermost one is still being built.</p>
+  </div>
+</section>
+
+<div class="sw" role="group" aria-label="Choose variant">
+  <button aria-pressed="true" data-v="A">A · Membrane</button>
+  <button aria-pressed="false" data-v="B">B · Bricks</button>
+  <button aria-pressed="false" data-v="C">C · Field</button>
+  <button aria-pressed="false" data-v="D">D · Depth</button>
+</div>
+
+<script>
+// switcher
+const btns=[...document.querySelectorAll('.sw button')];
+function show(id){
+  document.querySelectorAll('.v').forEach(s=>s.classList.toggle('on',s.id===id));
+  btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===id));
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(id==='C')startC();
+}
+btns.forEach(b=>b.onclick=()=>show(b.dataset.v));
+addEventListener('keydown',e=>{const m={'1':'A','2':'B','3':'C','4':'D'};if(m[e.key])show(m[e.key])});
+
+// D · nested squares
+(function(){
+  const z=document.getElementById('d-zoom');
+  let html='<div class="d-lvl"><div>',close='</div></div>';
+  let inner='';for(let i=0;i<11;i++){inner+='<div class="in"><div style="width:100%;height:100%;border:1px solid var(--line);border-radius:7%;display:grid;place-items:center;opacity:'+(1-i*.06)+'">'}
+  let end='';for(let i=0;i<11;i++){end+='</div></div>'}
+  z.innerHTML=html+inner+end+close;
+})();
+
+// C · drifting field
+let cRun=false;
+function startC(){
+  if(cRun)return;cRun=true;
+  const cv=document.getElementById('c-canvas'),ctx=cv.getContext('2d');
+  let W,H,dpr=Math.min(devicePixelRatio||1,2);
+  function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  size();addEventListener('resize',size);
+  const N=Math.round(Math.min(16,Math.max(8,W/90)));
+  const S=[...Array(N)].map(()=>({x:Math.random()*W,y:Math.random()*H*.75+30,s:18+Math.random()*52,
+    vx:(Math.random()-.5)*.16,vy:(Math.random()-.5)*.16,a:Math.random()*6,va:(Math.random()-.5)*.0012,
+    dashed:Math.random()<.22}));
+  const ghosts=[];
+  function rr(x,y,s,r){ctx.beginPath();ctx.roundRect(x-s/2,y-s/2,s,s,r)}
+  let last=0;
+  function frame(t){
+    if(!document.getElementById('C').classList.contains('on')){cRun=false;return}
+    ctx.clearRect(0,0,W,H);
+    for(const b of S){
+      b.x+=b.vx;b.y+=b.vy;b.a+=b.va;
+      if(b.x<-60)b.x=W+60;if(b.x>W+60)b.x=-60;if(b.y<20||b.y>H*.78)b.vy*=-1;
+    }
+    // interest: two close bubbles faintly create a third between them
+    if(t-last>2600){last=t;
+      for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){
+        const d=Math.hypot(S[i].x-S[j].x,S[i].y-S[j].y);
+        if(d<190&&Math.random()<.35&&ghosts.length<4){ghosts.push({x:(S[i].x+S[j].x)/2,y:(S[i].y+S[j].y)/2,s:14,born:t});i=S.length;break}
+      }}
+    for(const b of S){
+      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);
+      ctx.strokeStyle=b.dashed?'rgba(237,235,229,.30)':'rgba(237,235,229,.32)';
+      ctx.fillStyle='rgba(237,235,229,.018)';ctx.setLineDash(b.dashed?[3,5]:[]);ctx.lineWidth=1;
+      ctx.beginPath();ctx.roundRect(-b.s/2,-b.s/2,b.s,b.s,b.s*.14);ctx.fill();ctx.stroke();ctx.restore();
+    }
+    for(let k=ghosts.length-1;k>=0;k--){const g=ghosts[k],age=(t-g.born)/7000;
+      if(age>1){ghosts.splice(k,1);continue}
+      const a=Math.sin(age*Math.PI)*.55;
+      ctx.save();ctx.strokeStyle='rgba(190,175,240,'+a+')';ctx.lineWidth=1;ctx.setLineDash([]);
+      rr(g.x,g.y,g.s+age*26,3);ctx.stroke();ctx.restore();}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+show((location.hash||'#A').slice(1)||'A');
+</script>
+</body>
+</html>
