@@ -111,7 +111,7 @@ const graph = JSON.stringify({
   keywords={["Q888 site map", "Q-Line", "interactive metro map", "Edinburgh artist", "Q888"]}
 >
   <SubPageNav />
-  <div class="hidden md:block"><SlimNav /></div>
+  <SlimNav />
   <SystemMeta
     position="top"
     customItems={[
@@ -219,13 +219,16 @@ const graph = JSON.stringify({
           </g>
         </svg>
 
+        <p class="ql-swipe" aria-hidden="true">Swipe sideways →</p>
         <p class="ql-caption" data-ql-caption aria-live="polite" data-default=""></p>
       </div>
     </section>
 
     <section class="ql-shell ql-list-section" aria-labelledby="ql-list-title">
+      <details class="ql-all" data-ql-all>
+        <summary class="ql-all-sum">All stations</summary>
       <h2 id="ql-list-title" class="ql-list-title">All stations</h2>
-      <p class="ql-list-intro">The same map as a list, one line at a time. On a phone this is the map.</p>
+      <p class="ql-list-intro">The same map as a list, one line at a time. </p>
       <div class="ql-list-grid">
         {lines.map((line) => (
           <section class="ql-list-line" style={`--c:${line.color}`}>
@@ -241,6 +244,7 @@ const graph = JSON.stringify({
           </section>
         ))}
       </div>
+      </details>
 
       <!-- Phone only: the dotted path leaves the end of the Ink rail into fog. A hint, not a signpost. -->
       <div class="ql-hint" data-ql-hint>
@@ -362,9 +366,12 @@ const graph = JSON.stringify({
   /* Words that do not fit wrap onto a second row, which is clipped, so none is ever cut in half. */
   .qline .ql-edge { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: space-between; gap: 0 1rem; box-sizing: border-box; height: 1.75rem; max-width: 920px; margin: 0 auto 0.9rem; padding: 0 0.9rem; overflow: hidden; background: #f2c200; border-radius: 3px; color: var(--ql-ink); font-family: var(--font-door-mono); font-size: 0.7rem; line-height: 1.75rem; letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; user-select: none; }
 
-  .qline .ql-map { display: none; }
+  .qline .ql-map { display: block; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .qline .ql-map::-webkit-scrollbar { display: none; }
+  .qline .ql-caption { display: none; }
+  .qline .ql-swipe { position: sticky; left: 0; margin: 0.6rem 0 0; font-family: var(--font-door-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ql-muted); }
   .qline .ql-station:focus-visible, .qline .ql-house:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
-  .qline .ql-svg { display: block; width: 100%; max-width: 920px; height: auto; margin-inline: auto; touch-action: pan-y; }
+  .qline .ql-svg { display: block; width: 640px; max-width: none; height: auto; margin-inline: 0; touch-action: pan-x pan-y; }
   /* Empty until a station is hovered; one line is kept so the page below never jumps. */
   .qline .ql-caption { max-width: 920px; margin-inline: auto; height: 1.5rem; margin-block: 0.75rem 0; overflow: hidden; font-size: 0.9375rem; line-height: 1.5rem; white-space: nowrap; text-overflow: ellipsis; color: var(--ql-muted); }
 
@@ -431,7 +438,7 @@ const graph = JSON.stringify({
   .qline .ql-house-text { fill: #6e5f8a; stroke: none; font-family: var(--font-door-mono); font-size: 11px; }
   .qline .ql-fog-q { fill: #8a8f98; font-family: var(--font-door-mono); font-size: 12px; opacity: 0.6; pointer-events: none; transition: opacity 400ms ease; }
   .qline .is-house-lit .ql-fog-q { opacity: 0; }
-  .qline .ql-hint { display: block; max-width: 26rem; margin-top: 0.75rem; }
+  .qline .ql-hint { display: none; max-width: 26rem; margin-top: 0.75rem; }
   .qline .ql-hint-svg { display: block; width: 100%; height: auto; }
   .qline .ql-hint .ql-house { opacity: 0.35; }
   .qline .ql-hint .ql-fog-q { opacity: 0.5; }
@@ -440,7 +447,12 @@ const graph = JSON.stringify({
 
   /* On a phone the page is kept short: no station list and no status board, only the hint, the small print and the ticket. */
   .qline .ql-list-section { padding-top: 0; }
-  .qline .ql-list-title, .qline .ql-list-intro, .qline .ql-list-grid, .qline .ql-board { display: none; }
+  .qline .ql-list-title, .qline .ql-list-intro, .qline .ql-board { display: none; }
+  .qline .ql-all-sum { cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0.4rem 0; border-bottom: 1px solid var(--ql-edge); font-family: var(--font-door-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ql-muted); list-style: none; }
+  .qline .ql-all-sum::-webkit-details-marker { display: none; }
+  .qline .ql-all-sum::after { content: "+"; font-size: 1rem; }
+  .qline .ql-all[open] .ql-all-sum::after { content: "–"; }
+  .qline .ql-all .ql-list-grid { display: grid; margin-top: 1.5rem; }
   .qline .ql-list-title { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -0.03em; margin: 0 0 0.5rem; }
   .qline .ql-list-intro { color: var(--ql-muted); margin: 0 0 2rem; line-height: 1.6; }
   .qline .ql-list-grid { gap: 2.5rem 3rem; grid-template-columns: minmax(0, 1fr); }
@@ -555,9 +567,13 @@ const graph = JSON.stringify({
     .qline .ql-status-note { grid-column: auto; }
     .qline .ql-pill { justify-self: start; }
     .qline .ql-map.has-focus .is-dim { opacity: 0.18; }
-    .qline .ql-map { display: block; }
+    .qline .ql-map { overflow: visible; }
+    .qline .ql-svg { width: 100%; max-width: 920px; margin-inline: auto; touch-action: pan-y; }
+    .qline .ql-caption { display: block; }
+    .qline .ql-swipe { display: none; }
     .qline .ql-hint { display: none; }
     .qline .ql-list-section { padding-top: 3.5rem; }
+    .qline .ql-all-sum { display: none; }
     .qline .ql-list-title { display: block; }
     .qline .ql-list-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .qline .ql-board { display: block; }
