@@ -284,6 +284,17 @@ export function initQLine() {
     wide.addEventListener("change", fit, on);
   }
 
+  // The station list is folded on a phone and always open on a larger screen.
+  const allBox = document.querySelector<HTMLDetailsElement>("[data-ql-all]");
+  if (allBox) {
+    const wideAll = window.matchMedia("(min-width: 768px)");
+    const fitAll = () => {
+      allBox.open = wideAll.matches;
+    };
+    fitAll();
+    wideAll.addEventListener("change", fitAll, on);
+  }
+
   // The ticket carries today's date, read from the visitor's own clock. Nothing is sent anywhere.
   const now = new Date();
   const ticketDate = document.querySelector<HTMLElement>("[data-ql-ticket-date]");
