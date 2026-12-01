@@ -79,7 +79,12 @@ export const lines: QLine[] = [
     name: "Ink",
     theme: "Digital Ink and its small print",
     color: "#3e7bd1",
-    paths: [[[340, 260], [340, 390], [300, 430], [300, 470]]],
+    paths: [
+      [[340, 260], [340, 390], [300, 430], [300, 470]],
+      // A long spur for Contact, which lives on the homepage and sits far out by the river.
+      // It crosses itself once: a small roller-coaster loop on the way.
+      [[340, 290], [310, 290], [285, 315], [170, 315], [153, 332], [170, 349], [200, 349], [200, 298], [100, 298]],
+    ],
     badge: { x: 300, y: 498, width: 46 },
   },
 ];
@@ -104,7 +109,7 @@ export const stations: QStation[] = [
 
   // Layers
   { id: "map", line: "layers", name: "Edinburgh Magical Map", label: "Map", x: 340, y: 205, side: "r", href: "/map/", note: "An interactive map of the city with its myths added." },
-  { id: "q-line", line: "layers", name: "Q-Line", x: 280, y: 180, side: "l", href: "/q-line/", current: true, note: "This map. You are here." },
+  { id: "q-line", line: "layers", name: "Q-Line", x: 280, y: 180, side: "l", href: "/q-line/", current: true, note: "The metro of this site. Every page is a station and every line a theme. Pick one and ride." },
   { id: "narrative-reset", line: "layers", name: "Narrative Reset", x: 340, y: 155, side: "r", href: "/narrative-reset/", note: "A proposal that continuing stories may reconsider their direction." },
   { id: "do-not-become-me", line: "layers", name: "Do Not Become Me", x: 340, y: 105, side: "r", href: "/prototype/", note: "A local-first contact protocol, rehearsed." },
   { id: "constitution", line: "layers", name: "Intergalactic Constitution", label: "Constitution", x: 300, y: 65, side: "r", href: "/constitution/", note: "A constitutional research archive that runs from Layer 1 to Layer 3." },
@@ -112,6 +117,7 @@ export const stations: QStation[] = [
   { id: "square-bubbles", line: "layers", name: "Square Bubbles", x: 140, y: 65, side: "b", status: "building", note: "The vocabulary of the Q888 universe. Under construction." },
 
   // Ink
+  { id: "contact", line: "ink", name: "Contact", x: 100, y: 298, side: "a", href: "/#contact", note: "Email and collaboration. Say hello." },
   { id: "dink", line: "ink", name: "Digital Ink", label: "Dink", x: 340, y: 320, side: "r", href: "/dink/", note: "The iPad app where every photo becomes one finite Smart Ink." },
   { id: "copyright", line: "ink", name: "Copyright, Licensing & Ethical Use", label: "Copyright", x: 340, y: 390, side: "r", href: "/copyright/", note: "Who owns the artwork and how it may be used." },
   { id: "privacy", line: "ink", name: "Privacy", x: 300, y: 430, side: "l", href: "/privacy/", note: "How Digital Ink treats your data." },

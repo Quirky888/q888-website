@@ -94,13 +94,23 @@ const graph = JSON.stringify({
 
   <main class="qline">
     <header class="ql-shell ql-hero">
-      <p class="ql-kicker">Q-LINE · SYSTEM MAP</p>
-      <h1>Q-Line</h1>
-      <p class="ql-intro">
-        This site, drawn as a metro. Four lines meet at Home. Follow one and get off wherever something looks interesting.
-        <span class="ql-intro-more">If you move along the tracks slowly, you may notice what the city underneath is made of.</span>
-      </p>
+      <div class="ql-hero-main">
+        <p class="ql-kicker">Q-LINE · SYSTEM MAP</p>
+        <h1>Q-Line</h1>
+        <!-- Filled in by the script when a visitor arrives at a station. -->
+        <div class="ql-arrival" data-ql-arrival hidden aria-live="polite">
+          <p class="ql-arrival-name"><span data-ql-arrival-name></span> Station</p>
+          <p class="ql-arrival-note" data-ql-arrival-note></p>
+        </div>
+      </div>
     </header>
+
+    <!-- The platform edge: the words that are printed along it in London. -->
+    <div class="ql-shell">
+      <div class="ql-edge" aria-hidden="true">
+        {Array.from({ length: 14 }, () => <span>Mind the gap</span>)}
+      </div>
+    </div>
 
     <section class="ql-shell ql-map-section" aria-label="Map">
       <div class="ql-map" data-qline data-graph={graph}>
@@ -143,14 +153,14 @@ const graph = JSON.stringify({
                   )}
                 </>
               );
-              return station.href && !station.current ? (
-                <a class="ql-station" style={`--c:${station.color}`} href={station.href} data-ql-id={station.id} data-ql-x={station.x} data-ql-y={station.y} data-ql-name={station.name} data-ql-note={station.note} aria-label={`${station.name}. ${station.note}`}>{content}</a>
+              return station.href ? (
+                <a class:list={["ql-station", station.current && "is-current is-here"]} style={`--c:${station.color}`} href={station.href} data-ql-id={station.id} data-ql-x={station.x} data-ql-y={station.y} data-ql-title={station.name.length <= 24 ? station.name : (station.label ?? station.name)} data-ql-name={station.name} data-ql-note={station.note} aria-label={`${station.name}. ${station.note}`}>{content}</a>
               ) : (
-                <g class:list={["ql-station", station.current ? "is-current is-here" : "is-building"]} style={`--c:${station.color}`} data-ql-id={station.id} data-ql-name={station.name} data-ql-note={station.note} role="img" aria-label={`${station.name}. ${station.note}`}>{content}</g>
+                <g class="ql-station is-building" style={`--c:${station.color}`} data-ql-id={station.id} data-ql-name={station.name} data-ql-note={station.note} role="img" aria-label={`${station.name}. ${station.note}`}>{content}</g>
               );
             })}
 
-            <a class="ql-station ql-home" href={home.href} data-ql-id={home.id} data-ql-x={home.x} data-ql-y={home.y} data-ql-name={home.name} data-ql-note={home.note} aria-label={`${home.name}. ${home.note}`}>
+            <a class="ql-station ql-home" href={home.href} data-ql-id={home.id} data-ql-x={home.x} data-ql-y={home.y} data-ql-title={home.name} data-ql-name={home.name} data-ql-note={home.note} aria-label={`${home.name}. ${home.note}`}>
               <circle class="ql-hit" cx={home.x} cy={home.y} r="16" />
               <circle class="ql-home-ring" cx={home.x} cy={home.y} r="13" />
               <circle class="ql-home-core" cx={home.x} cy={home.y} r="5" />
@@ -234,12 +244,21 @@ const graph = JSON.stringify({
     padding-bottom: 6rem;
   }
   .qline .ql-shell { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
-  .qline .ql-hero { padding: clamp(7rem, 14vw, 11rem) 0 2.5rem; }
+  /* The header shares the map's 920px column, so the title, the platform edge and the map line up on every screen. */
+  .qline .ql-hero { max-width: 920px; padding: 5.5rem 0 1.25rem; }
+  .qline .ql-hero-main { min-width: 0; }
   .qline .ql-kicker { font-family: var(--font-door-mono); font-size: 0.7rem; letter-spacing: 0.18em; color: var(--ql-muted); margin: 0; }
-  .qline h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(3.5rem, 11vw, 8rem); letter-spacing: -0.06em; line-height: 0.85; margin: 1.25rem 0 1.5rem; }
-  .qline .ql-intro { max-width: 40rem; font-size: 1.125rem; line-height: 1.65; color: var(--ql-muted); margin: 0; }
+  .qline h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(3.5rem, 10vw, 7rem); letter-spacing: -0.06em; line-height: 0.85; margin: 1rem 0 0; }
+  /* The announcement under the title, on the left where it reads first: a yellow bar, the station, a line about it. */
+  .qline .ql-arrival { margin: 1rem 0 0; max-width: 36rem; padding-left: 0.9rem; border-left: 0.3rem solid #f2c200; }
+  .qline .ql-arrival[hidden] { display: none; }
+  .qline .ql-arrival-name { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 600; letter-spacing: -0.01em; }
+  .qline .ql-arrival-note { margin: 0.25rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--ql-muted); }
+  /* Platform edge: a yellow band with the words repeated along it. */
+  /* Words that do not fit wrap onto a second row, which is clipped, so none is ever cut in half. */
+  .qline .ql-edge { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: space-between; gap: 0 1rem; box-sizing: border-box; height: 1.75rem; max-width: 920px; margin: 0 auto 0.9rem; padding: 0 0.9rem; overflow: hidden; background: #f2c200; border-radius: 3px; color: var(--ql-ink); font-family: var(--font-door-mono); font-size: 0.7rem; line-height: 1.75rem; letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; user-select: none; }
 
-  .qline .ql-map, .qline .ql-intro-more { display: none; }
+  .qline .ql-map { display: none; }
   .qline .ql-station:focus-visible, .qline .ql-house:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
   .qline .ql-svg { display: block; width: 100%; max-width: 920px; height: auto; margin-inline: auto; touch-action: pan-y; }
   .qline .ql-caption { max-width: 920px; margin-inline: auto; min-height: 3rem; margin-block: 0.75rem 0; font-size: 1rem; line-height: 1.5; color: var(--ql-muted); }
@@ -266,9 +285,8 @@ const graph = JSON.stringify({
   .qline a.ql-station:hover .ql-dot, .qline a.ql-station:focus-visible .ql-dot { transform: scale(1.75); fill: var(--c); }
   .qline a.ql-station:hover .ql-label, .qline a.ql-station:focus-visible .ql-label { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .qline a.ql-station:hover .ql-ring, .qline a.ql-station:focus-visible .ql-ring { opacity: 0.7; transform: scale(2.4); }
-  .qline .ql-station.is-current { cursor: default; }
   .qline .ql-station.is-here .ql-dot { fill: var(--c); transform: scale(1.4); }
-  .qline .ql-label-here { fill: var(--ql-ink); }
+  .qline .ql-label-sub.ql-label-here { fill: #b3261e; font-weight: 700; }
   .qline .ql-home.is-transfer .ql-home-ring { stroke-width: 5; }
   .qline .ql-route { pointer-events: none; }
   .qline .ql-route-trail { fill: none; stroke: var(--ql-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -324,7 +342,7 @@ const graph = JSON.stringify({
   .qline .ql-list-line ol { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 6px solid var(--c); border-radius: 3px; }
   .qline .ql-list-line li { position: relative; display: flex; flex-direction: column; padding: 0 0 0.6rem; }
   .qline .ql-list-line li::before { content: ""; position: absolute; left: calc(-1.5rem - 9px); top: 17px; width: 8px; height: 8px; border: 3px solid var(--c); border-radius: 50%; background: #fff; }
-  .qline .ql-here-note { font-weight: 400; font-style: normal; color: var(--ql-muted); }
+  .qline .ql-here-note { font-weight: 600; font-style: normal; color: #b3261e; }
   .qline .ql-list-line a, .qline .ql-building { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-size: 1rem; font-weight: 600; color: var(--ql-ink); text-decoration: none; }
   .qline .ql-list-line a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .qline .ql-list-line a:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
@@ -334,7 +352,6 @@ const graph = JSON.stringify({
 
   @media (min-width: 768px) {
     .qline .ql-map { display: block; }
-    .qline .ql-intro-more { display: inline; }
     .qline .ql-hint { display: none; }
     .qline .ql-list-intro { display: none; }
     .qline .ql-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -207,6 +207,9 @@ export function initQLine() {
       return null;
     }
     if (from.origin !== window.location.origin) return null;
+    // A link can name its own station: /q-line/#from-contact.
+    const named = window.location.hash.startsWith("#from-") ? window.location.hash.slice("#from-".length) : "";
+    if (named && graphData.stations.some((station) => station.id === named)) return named;
     const path = from.pathname.endsWith("/") ? from.pathname : `${from.pathname}/`;
     if (routeAliases[path]) return routeAliases[path];
     let best: { id: string; length: number } | null = null;
@@ -221,7 +224,11 @@ export function initQLine() {
   function markHere(id: string) {
     const station = graphData?.stations.find((item) => item.id === id);
     const element = root!.querySelector<SVGElement>(`[data-ql-id="${id}"]`);
-    if (!station || !element || element.classList.contains("is-here")) return;
+    if (!station || !element) return;
+    if (element.classList.contains("is-here")) {
+      showArrival(element);
+      return;
+    }
 
     origin = [station.x, station.y];
     const previous = root!.querySelector(".ql-station.is-here");
@@ -235,16 +242,27 @@ export function initQLine() {
       const note = document.createElementNS("http://www.w3.org/2000/svg", "text");
       note.setAttribute("class", "ql-label ql-label-sub ql-label-here");
       note.setAttribute("x", label.getAttribute("x") ?? "0");
-      note.setAttribute("y", String(Number(label.getAttribute("y") ?? 0) + 15));
+      // Under the label, unless the label is above the station: then above it, so it never sits on the track.
+      const labelY = Number(label.getAttribute("y") ?? 0);
+      note.setAttribute("y", String(labelY < station.y ? labelY - 15 : labelY + 15));
       const anchor = label.getAttribute("text-anchor");
       if (anchor) note.setAttribute("text-anchor", anchor);
       note.textContent = "you are here";
       element.appendChild(note);
     }
-    document.querySelector(`.ql-list-line li[data-ql-id="${id}"] a`)?.insertAdjacentHTML("beforeend", '<em class="ql-here-note"> · you are here</em>');
+    document
+      .querySelector(`.ql-list-line li[data-ql-id="${id}"] a, .ql-list-line li[data-ql-id="${id}"] .ql-building`)
+      ?.insertAdjacentHTML("beforeend", '<em class="ql-here-note"> · you are here</em>');
+    showArrival(element);
+  }
 
-    defaultCaption = `You came from ${element.dataset.qlName}. ${defaultCaption}`;
-    say(defaultCaption);
+  // The platform announcement: which station this is, in a line.
+  function showArrival(element: SVGElement) {
+    const arrival = document.querySelector<HTMLElement>("[data-ql-arrival]");
+    if (!arrival) return;
+    arrival.querySelector("[data-ql-arrival-name]")!.textContent = element.dataset.qlTitle ?? element.dataset.qlName ?? "";
+    arrival.querySelector("[data-ql-arrival-note]")!.textContent = element.dataset.qlNote ?? "";
+    arrival.hidden = false;
   }
 
   const cameFrom = stationFromReferrer();
@@ -359,8 +377,28 @@ export function initQLine() {
         "click",
         (event) => {
           if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          if (reduceMotion) return;
           const target: Pt = [Number(station.dataset.qlX), Number(station.dataset.qlY)];
+
+          // The Q-Line station is this page: a ride there ends with its own announcement, not a new page.
+          if (station.dataset.qlId === "q-line") {
+            event.preventDefault();
+            if (riding) return;
+            const toTop = () => window.scrollY > 80 && window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+            const trip = reduceMotion || station.classList.contains("is-here") ? null : shortestRoute(graph, origin, target);
+            if (!trip || trip.length < 2) {
+              markHere("q-line");
+              toTop();
+              return;
+            }
+            ride(trip, station, () => {
+              markHere("q-line");
+              toTop();
+              timers.push(window.setTimeout(resetRoute, 900));
+            });
+            return;
+          }
+
+          if (reduceMotion) return;
           const route = shortestRoute(graph, origin, target);
           if (!route || route.length < 2) return;
           event.preventDefault();

@@ -124,8 +124,28 @@ const onMap = Astro.url.pathname === "/q-line/";
     });
   }
 
+  // On the homepage, the map should know when the visitor was looking at Contact.
+  function initMapLink() {
+    document.querySelectorAll<HTMLAnchorElement>(".slim-map").forEach((link) => {
+      if (link.dataset.fromInit) return;
+      link.dataset.fromInit = "1";
+      link.addEventListener("click", () => {
+        const contact = document.getElementById("contact");
+        if (!contact) return;
+        const box = contact.getBoundingClientRect();
+        if (box.top < window.innerHeight * 0.6 && box.bottom > window.innerHeight * 0.4) {
+          link.setAttribute("href", "/q-line/#from-contact");
+        }
+      });
+    });
+  }
+
   initSlimNav();
-  document.addEventListener("astro:page-load", initSlimNav);
+  initMapLink();
+  document.addEventListener("astro:page-load", () => {
+    initSlimNav();
+    initMapLink();
+  });
 </script>
 
 <style>
