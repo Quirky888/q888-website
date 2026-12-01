@@ -184,6 +184,111 @@ export function initQLine() {
     station.addEventListener("blur", () => say(defaultCaption), on);
   });
 
+  // --- The end of the page: the service board and the ticket ----------------
+  let boardObserver: IntersectionObserver | null = null;
+  const board = document.querySelector<HTMLElement>("[data-ql-board]");
+  if (board) {
+    const list = board.querySelector<HTMLElement>(".ql-status");
+    const rows = [...board.querySelectorAll<HTMLElement>(".ql-status-row")];
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const dimmable = [...svg.querySelectorAll<SVGElement>("[data-line]")];
+    let focused = "";
+
+    // Choosing a line on the board shows only that line on the map. Only where the map is shown.
+    const setFocus = (id: string) => {
+      focused = id;
+      root.classList.toggle("has-focus", Boolean(id));
+      dimmable.forEach((element) => element.classList.toggle("is-dim", Boolean(id) && element.dataset.line !== id));
+      rows.forEach((row) => row.hasAttribute("aria-pressed") && row.setAttribute("aria-pressed", String(Boolean(id) && row.dataset.line === id)));
+    };
+    const sync = () => {
+      const live = desktop.matches;
+      list?.classList.toggle("is-live", live);
+      rows.forEach((row) => {
+        if (live) {
+          row.setAttribute("role", "button");
+          row.tabIndex = 0;
+          row.setAttribute("aria-pressed", String(focused === row.dataset.line));
+        } else {
+          row.removeAttribute("role");
+          row.removeAttribute("tabindex");
+          row.removeAttribute("aria-pressed");
+        }
+      });
+      if (!live && focused) setFocus("");
+    };
+    const choose = (row: HTMLElement) => {
+      if (!desktop.matches) return;
+      const next = focused === row.dataset.line ? "" : (row.dataset.line ?? "");
+      setFocus(next);
+      if (next) svg.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    sync();
+    desktop.addEventListener("change", sync, on);
+    rows.forEach((row) => {
+      row.addEventListener("click", () => choose(row), on);
+      row.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            choose(row);
+          }
+        },
+        on,
+      );
+    });
+    document.addEventListener("keydown", (event) => event.key === "Escape" && focused && setFocus(""), on);
+
+    // The board "refreshes": a time stamp, and the states flip into place once when the board comes into view.
+    const time = board.querySelector<HTMLElement>("[data-ql-board-time]");
+    const stamp = () => {
+      if (time) time.textContent = `Refreshed ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+    };
+    stamp();
+    timers.push(window.setInterval(stamp, 30000));
+
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      const letters = "ABCDEFGHIJKLMNOPRSTUVWXYZ";
+      const flap = (element: HTMLElement) => {
+        const text = element.textContent ?? "";
+        let frameNo = 0;
+        const id = window.setInterval(() => {
+          frameNo++;
+          element.textContent = [...text].map((char, index) => (char === " " || index < frameNo - 3 ? char : letters[Math.floor(Math.random() * letters.length)])).join("");
+          if (frameNo >= text.length + 3) {
+            window.clearInterval(id);
+            element.textContent = text;
+          }
+        }, 38);
+        timers.push(id);
+      };
+      boardObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        boardObserver?.disconnect();
+        board.querySelectorAll<HTMLElement>("[data-ql-flap]").forEach(flap);
+      }, { threshold: 0.5 });
+      boardObserver.observe(board);
+    }
+  }
+
+  // The conditions are open on a larger screen and folded on a phone. Only the change of screen size
+  // sets this, so a visitor's own opening and closing is never undone.
+  const termsBox = document.querySelector<HTMLDetailsElement>("[data-ql-terms-box]");
+  if (termsBox) {
+    const wide = window.matchMedia("(min-width: 768px)");
+    const fit = () => {
+      termsBox.open = wide.matches;
+    };
+    fit();
+    wide.addEventListener("change", fit, on);
+  }
+
+  // The ticket carries today's date, read from the visitor's own clock. Nothing is sent anywhere.
+  const now = new Date();
+  const ticketDate = document.querySelector<HTMLElement>("[data-ql-ticket-date]");
+  if (ticketDate) ticketDate.textContent = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
   // --- The train ----------------------------------------------------------
   const graphData = JSON.parse(root.dataset.graph ?? "null") as GraphData | null;
   const graph = graphData ? buildGraph(graphData) : null;
@@ -199,7 +304,12 @@ export function initQLine() {
   // "You are here" follows the visitor: if they came from a page of this site, that page's
   // station is marked, and the train leaves from it. Otherwise the marker stays on Q-Line.
   function stationFromReferrer(): string | null {
-    if (!graphData || !document.referrer) return null;
+    if (!graphData) return null;
+    // A link can name its own station: /q-line/#from-contact. It is validated against the registry,
+    // and works even when the browser sends no referrer.
+    const named = window.location.hash.startsWith("#from-") ? window.location.hash.slice("#from-".length) : "";
+    if (named && graphData.stations.some((station) => station.id === named)) return named;
+    if (!document.referrer) return null;
     let from: URL;
     try {
       from = new URL(document.referrer);
@@ -207,9 +317,6 @@ export function initQLine() {
       return null;
     }
     if (from.origin !== window.location.origin) return null;
-    // A link can name its own station: /q-line/#from-contact.
-    const named = window.location.hash.startsWith("#from-") ? window.location.hash.slice("#from-".length) : "";
-    if (named && graphData.stations.some((station) => station.id === named)) return named;
     const path = from.pathname.endsWith("/") ? from.pathname : `${from.pathname}/`;
     if (routeAliases[path]) return routeAliases[path];
     let best: { id: string; length: number } | null = null;
@@ -292,6 +399,7 @@ export function initQLine() {
     }
 
     function step(now: number) {
+      if (stop.signal.aborted) return;
       const t = Math.min(1, (now - startedAt) / duration);
       const traveled = t * (length + FOLLOW_GAP);
       const lead = pointAt(traveled);
@@ -343,6 +451,7 @@ export function initQLine() {
 
     const startedAt = performance.now();
     function tick(now: number) {
+      if (stop.signal.aborted) return;
       const t = Math.min(1, (now - startedAt) / duration);
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       let traveled = eased * total;
@@ -486,6 +595,7 @@ export function initQLine() {
 
   cleanup = () => {
     stop.abort();
+    boardObserver?.disconnect();
     timers.forEach((id) => window.clearTimeout(id));
     if (frame) cancelAnimationFrame(frame);
     frame = 0;

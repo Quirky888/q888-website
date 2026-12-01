@@ -16,6 +16,8 @@ export interface QLine {
   /** What this line is about, in a few plain words. */
   theme: string;
   color: string;
+  /** One line for the service board when nothing is closed. A closed station writes its own notice. */
+  statusNote?: string;
   /** Solid track segments. A line may branch, so it can have several. */
   paths: [number, number][][];
   /** Dashed segments for stations that are not open yet. */
@@ -47,6 +49,7 @@ export const lines: QLine[] = [
     name: "Spore",
     theme: "Practice: drawings, books and the artist file",
     color: "#4fa36b",
+    statusNote: "Organic growth within acceptable limits.",
     paths: [[[340, 260], [200, 260], [140, 200], [140, 140]]],
     badge: { x: 190, y: 140, width: 58 },
   },
@@ -55,6 +58,7 @@ export const lines: QLine[] = [
     name: "Infocigan",
     theme: "The market of artefacts",
     color: "#c9962e",
+    statusNote: "Financial gravity may vary.",
     paths: [
       [[340, 260], [480, 260], [540, 200], [540, 150]],
       [[480, 260], [540, 320], [540, 420]],
@@ -66,6 +70,7 @@ export const lines: QLine[] = [
     name: "Layers",
     theme: "Ideas, research and the three layers",
     color: "#7b5fc4",
+    statusNote: "All three layers operational.",
     paths: [
       [[340, 260], [340, 105], [300, 65], [220, 65]],
       // A short side spur: the station of this map itself.
@@ -79,6 +84,7 @@ export const lines: QLine[] = [
     name: "Ink",
     theme: "Digital Ink and its small print",
     color: "#3e7bd1",
+    statusNote: "Finite ink. Indefinite journeys.",
     paths: [
       [[340, 260], [340, 390], [300, 430], [300, 470]],
       // A long spur for Contact, which lives on the homepage and sits far out by the river.

@@ -59,6 +59,35 @@ const approach = `${fromX},${fromY} ${fromX - 30},${groundY} ${houseDoorX},${gro
 
 const magic = cityMagic();
 const metaStations = String(stations.length + 1);
+
+// The service board is read from the same registry as the map: a line with a station that is
+// still being built is on planned works; otherwise it is running. No invented faults.
+const networkStatus = lines.map((line) => {
+  const building = stations.filter((station) => station.line === line.id && station.status === "building");
+  return {
+    line,
+    good: building.length === 0,
+    label: building.length ? "Planned works" : "Good service",
+    note: building.length
+      ? `Reality is being assembled at ${building.map((station) => station.name).join(" and ")}. Please stand clear.`
+      : (line.statusNote ?? ""),
+  };
+});
+
+const running = networkStatus.filter((entry) => entry.good).length;
+const boardSummary = running === networkStatus.length ? "All lines running" : `${running} of ${networkStatus.length} lines running`;
+
+// Fictional small print. Strings are fixed in this file, so inline links are safe to set as HTML.
+const conditions = [
+  ["Fares", "Travel is free. Passengers travelling without a valid ticket will be charged the full price of a ticket."],
+  ["Passenger identity", "If you encounter yourself travelling in the opposite direction, please give way. At least one of you probably knows where they are going."],
+  ["Animals and other entities", 'Passengers with two heads require only one ticket, unless the heads are travelling to different destinations. See <a href="/narmail/">Nar-Mail Express</a>.'],
+  ["Unattended belongings", "Unattended thoughts may be collected and developed into independent art projects. Q-Line cannot guarantee their return in their original form."],
+  ["Rolling stock", 'All Q-Line trains are fitted with <a href="/aero/">AERO</a> aerodynamic technology. Any improvement in journey time remains a matter of personal belief.'],
+  ["Changes of story", 'Passengers unhappy with the direction of their story may change at <a href="/narrative-reset/">Narrative Reset</a>. Previous chapters will not be confiscated.'],
+  ["Passenger welfare", "No connection is important enough to justify cruelty to another passenger, regardless of species, origin or current number of dimensions."],
+  ["Death and onward travel", 'Death does not automatically terminate your journey. Passengers wishing to continue beyond this point are advised to consult the <a href="/afterlife/">Afterlife Contract</a>.'],
+];
 const current = stations.find((station) => station.current)!;
 // Track geometry for the route animation; the script rebuilds the graph from this.
 const graph = JSON.stringify({
@@ -130,7 +159,7 @@ const graph = JSON.stringify({
 
           <g transform="translate(0,30)">
             {lines.map((line) => (
-              <g class="ql-line" style={`--c:${line.color}`}>
+              <g class="ql-line" data-line={line.id} style={`--c:${line.color}`}>
                 {line.paths.map((path) => <polyline class="ql-track" points={points(path)} />)}
                 {(line.buildingPaths ?? []).map((path) => <polyline class="ql-track ql-track-building" points={points(path)} />)}
               </g>
@@ -154,9 +183,9 @@ const graph = JSON.stringify({
                 </>
               );
               return station.href ? (
-                <a class:list={["ql-station", station.current && "is-current is-here"]} style={`--c:${station.color}`} href={station.href} data-ql-id={station.id} data-ql-x={station.x} data-ql-y={station.y} data-ql-title={station.name.length <= 24 ? station.name : (station.label ?? station.name)} data-ql-name={station.name} data-ql-note={station.note} aria-label={`${station.name}. ${station.note}`}>{content}</a>
+                <a class:list={["ql-station", station.current && "is-current is-here"]} data-line={station.line} style={`--c:${station.color}`} href={station.href} data-ql-id={station.id} data-ql-x={station.x} data-ql-y={station.y} data-ql-title={station.name.length <= 24 ? station.name : (station.label ?? station.name)} data-ql-name={station.name} data-ql-note={station.note} aria-label={`${station.name}. ${station.note}`}>{content}</a>
               ) : (
-                <g class="ql-station is-building" style={`--c:${station.color}`} data-ql-id={station.id} data-ql-name={station.name} data-ql-note={station.note} role="img" aria-label={`${station.name}. ${station.note}`}>{content}</g>
+                <g class="ql-station is-building" data-line={station.line} style={`--c:${station.color}`} data-ql-id={station.id} data-ql-name={station.name} data-ql-note={station.note} role="img" aria-label={`${station.name}. ${station.note}`}>{content}</g>
               );
             })}
 
@@ -175,7 +204,7 @@ const graph = JSON.stringify({
             </g>
 
             {lines.map((line) => (
-              <g class="ql-badge" style={`--c:${line.color}`} aria-hidden="true">
+              <g class="ql-badge" data-line={line.id} style={`--c:${line.color}`} aria-hidden="true">
                 <rect x={line.badge.x - line.badge.width / 2} y={line.badge.y + (line.id === "ink" ? 9 : -9)} width={line.badge.width} height="18" rx="9" />
                 <text x={line.badge.x} y={line.badge.y + (line.id === "ink" ? 22 : 4)} text-anchor="middle">{line.name.toUpperCase()}</text>
               </g>
@@ -190,7 +219,7 @@ const graph = JSON.stringify({
           </g>
         </svg>
 
-        <p class="ql-caption" data-ql-caption aria-live="polite" data-default="Move along a line. The map shows what is underneath.">Move along a line. The map shows what is underneath.</p>
+        <p class="ql-caption" data-ql-caption aria-live="polite" data-default=""></p>
       </div>
     </section>
 
@@ -229,6 +258,81 @@ const graph = JSON.stringify({
         </svg>
       </div>
     </section>
+
+    <!-- The end of the line: a service board, some small print, one last announcement and a ticket on request. -->
+    <section class="ql-shell ql-end" aria-label="Network notices">
+      <div class="ql-end-col">
+        <div class="ql-board" data-ql-board>
+          <header class="ql-board-head">
+            <h2 class="ql-h">Network status</h2>
+            <p class="ql-board-meta"><span class="ql-pulse" aria-hidden="true"></span>{boardSummary}<span class="ql-board-time" data-ql-board-time></span></p>
+          </header>
+          <ul class="ql-status">
+            {networkStatus.map(({ line, label, note, good }) => (
+              <li class:list={["ql-status-row", good ? "is-good" : "is-works"]} style={`--c:${line.color}`} data-line={line.id}>
+                <span class="ql-status-name">{line.name}</span>
+                <span class="ql-pill" data-ql-flap>{label}</span>
+                <span class="ql-status-note">{note}</span>
+                <span class="ql-status-go" aria-hidden="true">Show on the map ↑</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <details class="ql-terms-block" open data-ql-terms-box>
+          <summary class="ql-terms-sum">
+            <h2 class="ql-h">Conditions of carriage</h2>
+            <span class="ql-term-x" aria-hidden="true"></span>
+          </summary>
+          <p class="ql-block-sub">Applicable across all known zones of the Q-Line network.</p>
+          <ol class="ql-clauses">
+            {conditions.map(([title, text], index) => (
+              <li>
+                <span class="ql-clause-n">{String(index + 1).padStart(2, "0")} /</span> <strong>{title}.</strong> <Fragment set:html={text} />
+              </li>
+            ))}
+          </ol>
+          <p class="ql-fineprint">These conditions are subject to change without notice, particularly in timelines where they have not yet been written.</p>
+        </details>
+
+        <div class="ql-finish">
+          <p class="ql-closing">Mind the gap between what you see and what is there.</p>
+          <details class="ql-ticket-box">
+            <summary class="ql-ticket-btn">
+              <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5h17v3.2a2.3 2.3 0 0 0 0 4.6v3.2h-17V9.3a2.3 2.3 0 0 0 0-4.6z" /><path d="M13 1.5v11" stroke-dasharray="1.6 1.8" /></svg>
+              <span class="ql-when-closed">Take a ticket</span><span class="ql-when-open">Put it away</span>
+            </summary>
+            <div class="ql-ticket-wrap">
+              <article class="ql-ticket" aria-label="Q-Line passenger ticket">
+                <div class="ql-tk-main">
+                  <div class="ql-tk-top"><span class="ql-tk-brand">Q-Line</span><span class="ql-tk-kind">Single · All known realities</span></div>
+                  <div class="ql-tk-route">
+                    <div><small>From</small><b>Wherever you are</b></div>
+                    <span class="ql-tk-arrow" aria-hidden="true">→</span>
+                    <div><small>To</small><b>Undecided</b></div>
+                  </div>
+                  <ul class="ql-tk-zones" aria-label="Zones">
+                    {lines.map((line) => <li style={`--c:${line.color}`}>{line.name}</li>)}
+                  </ul>
+                  <dl class="ql-tk-meta">
+                    <div><dt>Passenger</dt><dd>Bearer</dd></div>
+                    <div><dt>Fare</dt><dd>£0.00</dd></div>
+                    <div><dt>Valid from</dt><dd data-ql-ticket-date>Now, approximately</dd></div>
+                    <div><dt>Expiry</dt><dd>Not established</dd></div>
+                  </dl>
+                  <p class="ql-tk-small">Also valid for journeys that take place entirely in your imagination.</p>
+                </div>
+                <div class="ql-tk-stub">
+                  <div class="ql-tk-bars" aria-hidden="true"></div>
+                  <p class="ql-tk-no">No. 0000000888</p>
+                  <p class="ql-tk-note">Not refundable.<br />Not necessary.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 </Layout>
 
@@ -261,7 +365,8 @@ const graph = JSON.stringify({
   .qline .ql-map { display: none; }
   .qline .ql-station:focus-visible, .qline .ql-house:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
   .qline .ql-svg { display: block; width: 100%; max-width: 920px; height: auto; margin-inline: auto; touch-action: pan-y; }
-  .qline .ql-caption { max-width: 920px; margin-inline: auto; min-height: 3rem; margin-block: 0.75rem 0; font-size: 1rem; line-height: 1.5; color: var(--ql-muted); }
+  /* Empty until a station is hovered; one line is kept so the page below never jumps. */
+  .qline .ql-caption { max-width: 920px; margin-inline: auto; height: 1.5rem; margin-block: 0.75rem 0; overflow: hidden; font-size: 0.9375rem; line-height: 1.5rem; white-space: nowrap; text-overflow: ellipsis; color: var(--ql-muted); }
 
   .qline .ql-bg { fill: #ecedf0; stroke: var(--ql-edge); }
   .qline .ql-fog { fill: #fff; opacity: 0.5; pointer-events: none; }
@@ -326,17 +431,19 @@ const graph = JSON.stringify({
   .qline .ql-house-text { fill: #6e5f8a; stroke: none; font-family: var(--font-door-mono); font-size: 11px; }
   .qline .ql-fog-q { fill: #8a8f98; font-family: var(--font-door-mono); font-size: 12px; opacity: 0.6; pointer-events: none; transition: opacity 400ms ease; }
   .qline .is-house-lit .ql-fog-q { opacity: 0; }
-  .qline .ql-hint { display: block; max-width: 26rem; margin-top: 0.25rem; }
+  .qline .ql-hint { display: block; max-width: 26rem; margin-top: 0.75rem; }
   .qline .ql-hint-svg { display: block; width: 100%; height: auto; }
   .qline .ql-hint .ql-house { opacity: 0.35; }
   .qline .ql-hint .ql-fog-q { opacity: 0.5; }
   @keyframes ql-up { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-16px); opacity: 0; } }
   @media (prefers-reduced-motion: no-preference) { .qline .ql-bub { animation: ql-up 3.2s linear infinite; } }
 
-  .qline .ql-list-section { padding-top: 3.5rem; }
+  /* On a phone the page is kept short: no station list and no status board, only the hint, the small print and the ticket. */
+  .qline .ql-list-section { padding-top: 0; }
+  .qline .ql-list-title, .qline .ql-list-intro, .qline .ql-list-grid, .qline .ql-board { display: none; }
   .qline .ql-list-title { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -0.03em; margin: 0 0 0.5rem; }
   .qline .ql-list-intro { color: var(--ql-muted); margin: 0 0 2rem; line-height: 1.6; }
-  .qline .ql-list-grid { display: grid; gap: 2.5rem 3rem; grid-template-columns: minmax(0, 1fr); }
+  .qline .ql-list-grid { gap: 2.5rem 3rem; grid-template-columns: minmax(0, 1fr); }
   .qline .ql-list-line h3 { display: flex; flex-direction: column; gap: 0.15rem; font-family: "Space Grotesk", sans-serif; font-size: 1.35rem; margin: 0 0 1rem; }
   .qline .ql-list-line h3 span { font-family: var(--font-door-mono); font-size: 0.75rem; font-weight: 400; color: var(--ql-muted); }
   .qline .ql-list-line ol { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 6px solid var(--c); border-radius: 3px; }
@@ -350,11 +457,110 @@ const graph = JSON.stringify({
   .qline .ql-building em { font-weight: 400; font-style: normal; }
   .qline .ql-list-line small { font-size: 0.875rem; line-height: 1.5; color: var(--ql-muted); }
 
+  /* The end of the line: one column, the same 920px as the header and the map. */
+  .qline .ql-end { padding-top: 3.5rem; }
+  .qline .ql-end-col { max-width: 920px; margin-inline: auto; display: grid; gap: 3rem; }
+  .qline .ql-h { display: inline-block; margin: 0; padding-bottom: 0.3rem; border-bottom: 0.28rem solid #f2c200; font-family: "Space Grotesk", sans-serif; font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .qline .ql-block-sub { margin: 0.9rem 0 0; font-style: italic; color: var(--ql-muted); }
+
+  /* Network status: a board that looks like a live page. */
+  .qline .ql-board { padding: 1.25rem; border: 1px solid var(--ql-edge); border-radius: 14px; background: rgba(255, 255, 255, 0.55); }
+  .qline .ql-board-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 1rem; }
+  .qline .ql-board-meta { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-family: var(--font-door-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ql-muted); }
+  .qline .ql-board-time:not(:empty)::before { content: " · "; }
+  .qline .ql-pulse { flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #2f9e5b; }
+  @media (prefers-reduced-motion: no-preference) { .qline .ql-pulse { animation: ql-ping 2.4s ease-out infinite; } }
+  @keyframes ql-ping { 0% { box-shadow: 0 0 0 0 rgba(47, 158, 91, 0.45); } 70%, 100% { box-shadow: 0 0 0 0.55rem rgba(47, 158, 91, 0); } }
+  .qline .ql-status { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .qline .ql-status-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1rem; align-items: center; padding: 0.8rem 1rem; border: 1px solid var(--ql-edge); border-left: 0.4rem solid var(--c); border-radius: 10px; background: #fff; transition: border-color 200ms ease, background 200ms ease; }
+  .qline .ql-status.is-live .ql-status-row { cursor: pointer; }
+  .qline .ql-status.is-live .ql-status-row:hover { border-color: var(--c); }
+  .qline .ql-status-row[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); }
+  .qline .ql-status-row:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
+  .qline .ql-status-name { font-family: "Space Grotesk", sans-serif; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+  .qline .ql-status-note { grid-column: 1 / -1; color: var(--ql-muted); line-height: 1.45; }
+  .qline .ql-status-go { display: none; font-family: var(--font-door-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ql-muted); opacity: 0; transition: opacity 200ms ease; }
+  .qline .ql-status.is-live .ql-status-go { display: block; }
+  .qline .ql-status-row:hover .ql-status-go, .qline .ql-status-row:focus-visible .ql-status-go, .qline .ql-status-row[aria-pressed="true"] .ql-status-go { opacity: 1; }
+  /* The state is the word first; colour and shape (dot or warning triangle) only help. */
+  .qline .ql-pill { display: inline-flex; align-items: center; gap: 0.45rem; justify-self: end; min-width: 10.5rem; padding: 0.3rem 0.75rem; border: 1px solid; border-radius: 999px; font-family: var(--font-door-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .qline .ql-pill::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+  .qline .is-good .ql-pill { background: #e4f4ea; border-color: #a6d6b6; color: #17613a; }
+  .qline .is-works .ql-pill { background-color: #fff1cf; background-image: repeating-linear-gradient(135deg, rgba(122, 79, 0, 0.1) 0 6px, transparent 6px 12px); border-color: #e8c46c; color: #7a4f00; }
+  .qline .is-works .ql-pill::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .qline .ql-map.has-focus .is-dim { opacity: 0.18; }
+  .qline .ql-map [data-line] { transition: opacity 250ms ease; }
+
+  /* Conditions of carriage: a block that folds (folded on a phone), with short cards that open inside it. */
+  .qline .ql-terms-sum { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; list-style: none; cursor: pointer; }
+  .qline .ql-terms-sum::-webkit-details-marker { display: none; }
+  .qline .ql-terms-sum:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 4px; border-radius: 4px; }
+  .qline .ql-terms-block[open] > .ql-terms-sum .ql-term-x::after { transform: scaleY(0); }
+  .qline .ql-term-x { position: relative; flex: none; width: 0.85rem; height: 0.85rem; }
+  .qline .ql-term-x::before, .qline .ql-term-x::after { content: ""; position: absolute; inset: 0; margin: auto; background: var(--ql-ink); }
+  .qline .ql-term-x::before { width: 100%; height: 1.5px; }
+  .qline .ql-term-x::after { width: 1.5px; height: 100%; transition: transform 200ms ease; }
+  .qline .ql-term[open] .ql-term-x::after { transform: scaleY(0); }
+  /* Plain, numbered and all in view: small print, typed out. */
+  .qline .ql-clauses { max-width: 46rem; margin: 1.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ql-edge); }
+  .qline .ql-clauses li { padding: 0.85rem 0; border-bottom: 1px solid var(--ql-edge); line-height: 1.65; color: var(--ql-muted); }
+  .qline .ql-clauses strong { color: var(--ql-ink); font-family: "Space Grotesk", sans-serif; font-weight: 600; }
+  .qline .ql-clause-n { margin-right: 0.15rem; font-family: var(--font-door-mono); font-size: 0.75rem; }
+  .qline .ql-clauses a { color: var(--ql-ink); text-underline-offset: 3px; white-space: nowrap; }
+  .qline .ql-clauses a:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 2px; }
+  .qline .ql-fineprint { margin: 1.25rem 0 0; font-size: 0.875rem; font-style: italic; color: var(--ql-muted); }
+
+  /* The last word, and a ticket on request. */
+  .qline .ql-finish { display: grid; justify-items: start; gap: 1.5rem; }
+  .qline .ql-closing { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: clamp(1.4rem, 3.4vw, 2.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .qline .ql-ticket-box { width: 100%; }
+  .qline .ql-ticket-btn { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 1.1rem; border: 1.5px solid var(--ql-ink); border-radius: 999px; list-style: none; cursor: pointer; font-family: var(--font-door-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; transition: background 200ms ease, color 200ms ease; }
+  .qline .ql-ticket-btn::-webkit-details-marker { display: none; }
+  .qline .ql-ticket-btn:hover { background: var(--ql-ink); color: var(--ql-bg); }
+  .qline .ql-ticket-btn:focus-visible { outline: 2px solid var(--ql-ink); outline-offset: 3px; }
+  .qline .ql-when-open { display: none; }
+  .qline .ql-ticket-box[open] .ql-when-closed { display: none; }
+  .qline .ql-ticket-box[open] .ql-when-open { display: inline; }
+  .qline .ql-ticket-wrap { width: min(100%, 42rem); margin-top: 1.25rem; transform: rotate(-1deg); transform-origin: left top; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.13)); }
+  @keyframes ql-print { from { clip-path: inset(0 0 100% 0); translate: 0 -1rem; } to { clip-path: inset(0 0 -2rem 0); translate: 0 0; } }
+  @media (prefers-reduced-motion: no-preference) { .qline .ql-ticket-box[open] .ql-ticket-wrap { animation: ql-print 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; } }
+  .qline .ql-ticket { --stub: 9.75rem; --cut: calc(100% - var(--stub)); display: grid; grid-template-columns: minmax(0, 1fr); border: 1.5px solid var(--ql-ink); border-radius: 12px; background: linear-gradient(#f2c200, #f2c200) top / 100% 0.5rem no-repeat, #fdfcf6; }
+  .qline .ql-tk-main { padding: 1.3rem 1.4rem 1.1rem; }
+  .qline .ql-tk-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+  .qline .ql-tk-brand { font-family: "Space Grotesk", sans-serif; font-size: 1.7rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .qline .ql-tk-kind, .qline .ql-tk-route small, .qline .ql-tk-meta dt { font-family: var(--font-door-mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ql-muted); }
+  .qline .ql-tk-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 0.75rem; margin: 1.1rem 0 0.9rem; }
+  .qline .ql-tk-route small { display: block; margin-bottom: 0.15rem; }
+  .qline .ql-tk-route b { font-family: "Space Grotesk", sans-serif; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .qline .ql-tk-arrow { font-size: 1.3rem; padding-bottom: 0.1rem; }
+  .qline .ql-tk-zones { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+  .qline .ql-tk-zones li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.6rem; border: 1px solid var(--c); border-radius: 999px; font-family: var(--font-door-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .qline .ql-tk-zones li::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--c); }
+  .qline .ql-tk-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem 1.25rem; margin: 0; }
+  .qline .ql-tk-meta dd { margin: 0.1rem 0 0; font-size: 0.95rem; }
+  .qline .ql-tk-small { margin: 1rem 0 0; font-size: 0.8125rem; font-style: italic; color: var(--ql-muted); }
+  .qline .ql-tk-stub { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 1.2rem 1rem; border-top: 1.5px dashed var(--ql-ink); text-align: center; }
+  .qline .ql-tk-bars { width: 100%; height: 3rem; background: repeating-linear-gradient(90deg, var(--ql-ink) 0 2px, transparent 2px 4px, var(--ql-ink) 4px 5px, transparent 5px 8px, var(--ql-ink) 8px 11px, transparent 11px 13px); }
+  .qline .ql-tk-no { margin: 0; font-family: var(--font-door-mono); font-size: 0.66rem; letter-spacing: 0.08em; }
+  .qline .ql-tk-note { margin: 0; font-size: 0.75rem; line-height: 1.4; color: var(--ql-muted); }
+
+  @media (min-width: 560px) {
+    /* A real ticket: main part and stub, with a bite out of the top and bottom edge at the perforation. */
+    .qline .ql-ticket { grid-template-columns: minmax(0, 1fr) var(--stub); -webkit-mask: radial-gradient(circle 9px at var(--cut) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--cut) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 9px at var(--cut) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--cut) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat; }
+    .qline .ql-tk-stub { border-top: 0; border-left: 1.5px dashed var(--ql-ink); }
+  }
+
   @media (min-width: 768px) {
+    .qline .ql-status-row { grid-template-columns: 6.5rem 10.5rem minmax(0, 1fr) auto; gap: 1rem; }
+    .qline .ql-status-note { grid-column: auto; }
+    .qline .ql-pill { justify-self: start; }
+    .qline .ql-map.has-focus .is-dim { opacity: 0.18; }
     .qline .ql-map { display: block; }
     .qline .ql-hint { display: none; }
-    .qline .ql-list-intro { display: none; }
-    .qline .ql-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qline .ql-list-section { padding-top: 3.5rem; }
+    .qline .ql-list-title { display: block; }
+    .qline .ql-list-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qline .ql-board { display: block; }
   }
   @media (min-width: 1100px) {
     .qline .ql-list-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
