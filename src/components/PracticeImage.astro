@@ -1,10 +1,10 @@
 ---
 import { Image } from 'astro:assets';
-import images from '../data/practiceImages.json';
+import { practiceImage } from '../lib/practiceImage';
 import type { PracticeImageId } from '../data/selectedPractice';
 interface Props { image: PracticeImageId; alt: string; eager?: boolean; zoom?: boolean; }
 const { image, alt, eager = false, zoom = false } = Astro.props;
-const media = images[image];
+const media = practiceImage(image);
 ---
 {zoom ? (
   <button class="practice-image-button" type="button" data-artwork-zoom={media.src} data-artwork-alt={alt} aria-label={`Enlarge: ${alt}`}>

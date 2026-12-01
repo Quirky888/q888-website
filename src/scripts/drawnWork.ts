@@ -1,3 +1,5 @@
+import { PHONE_QUERY } from '../lib/phoneQuery';
+
 // Lets a drawing appear inside its own frame: plays once when the work is in view,
 // and can be scrubbed by hand between the photograph and the drawing.
 
@@ -24,7 +26,8 @@ function initDrawnWork(root: HTMLElement): void {
 
   const load = () => {
     if (video.src) return;
-    video.src = video.dataset.src ?? '';
+    const { src = '', srcPhone = src } = video.dataset;
+    video.src = window.matchMedia(PHONE_QUERY).matches ? srcPhone : src;
     video.preload = 'auto';
     video.load();
   };

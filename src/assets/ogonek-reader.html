@@ -37,7 +37,7 @@ header .right{text-align:right}
 a{color:inherit}
 .btn{font:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--line);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:border-color .2s,background .2s}
 .btn{white-space:nowrap;min-height:44px;min-width:44px}
-.btn[hidden]{display:none}
+.btn[hidden],#fullBtn{display:none}
 .btn:hover{border-color:var(--muted);background:rgba(237,235,229,.04)}
 .btn:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 
@@ -91,7 +91,24 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .rotate-tip{display:none;position:absolute;left:16px;right:16px;bottom:20px;margin:0;text-align:center;text-transform:none;letter-spacing:.04em;pointer-events:none}
 @media (max-width:640px) and (orientation:portrait) and (pointer:coarse){.rotate-tip{display:block}}   /* upright phones only */
 @media (max-height:520px){.intro{display:none}}   /* phone held sideways: leave the space to the book */
-@media (prefers-reduced-motion:reduce){.fog i{animation:none}}
+/* Phone held sideways: the book takes the whole screen; a tap brings the controls back. */
+@media (max-height:520px) and (orientation:landscape) and (pointer:coarse){
+  .app{position:fixed;inset:0;display:block;height:auto}
+  .stage{position:absolute;inset:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  header,footer{position:absolute;z-index:3;left:0;right:0;align-items:center;flex-flow:row nowrap;
+    padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+    opacity:0;pointer-events:none;transition:opacity .3s ease}
+  header{top:0;padding-block:8px 20px;background:linear-gradient(rgba(6,6,7,.92),transparent)}
+  footer{bottom:0;padding-block:20px max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(6,6,7,.92))}
+  .show-ui>header,.show-ui>footer,.app>header:has(:focus-visible),.app>footer:has(:focus-visible){opacity:1;pointer-events:auto}
+  header h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+  header .byline,.intro,#metaPages,.hide-sm{display:none}
+  header .right>div{margin-top:0!important}
+  header a:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+  header .btn,footer .btn{background:rgba(10,10,11,.82)}
+  #fullBtn:not([hidden]){display:inline-flex}
+}
+@media (prefers-reduced-motion:reduce){.fog i{animation:none}header,footer{transition:none!important}}
 </style>
 </head>
 <body>
@@ -131,6 +148,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     <div class="nav">
       <button class="btn" id="zoomBtn">Zoom</button>
       <button class="btn" id="indexBtn">All pages</button>
+      <button class="btn" id="fullBtn" hidden>Full screen</button>
     </div>
   </footer>
 </div>
@@ -195,30 +213,42 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
   const total = files.filter(f=>f!=='credits.jpg').length;
   document.getElementById('metaPages').textContent = total + ' pp · photographed 2026';
 
+  // Phones load lighter copies of the pages and of the zoomed page.
+  const lightPages = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth,innerHeight)<=640;
+  const webp=f=>f.replace(/\.jpg$/,'.webp');
+  const pageSrc=f=>(lightPages?'pages/m/':'pages/')+webp(f);
+  const zoomSrc=f=>lightPages ? 'pages/zoom-m/'+webp(f) : 'pages/full/'+f;
+
   const book = document.getElementById('book');
   pages.forEach((p,i)=>{
     const d=document.createElement('div');
     d.className='page'+(p.blank?' blank':'');
     if(i===0||i===pages.length-1) d.dataset.density='hard';
-    if(!p.blank){ const im=new Image(); im.dataset.src='pages/'+p.f.replace(/\.jpg$/,'.webp'); im.alt= p.n==='CR' ? 'Credits' : 'Page '+p.n; im.decoding='sync'; d.appendChild(im); }
+    if(!p.blank){ const im=new Image(); im.dataset.src=pageSrc(p.f); im.alt= p.n==='CR' ? 'Credits' : 'Page '+p.n; im.decoding='sync'; d.appendChild(im); }
     book.appendChild(d);
   });
 
-  // Load only the cover and nearby pages. Full JPEGs are requested by zoom alone.
+  // Load the cover first, then only nearby pages. The largest files are requested by zoom alone.
   const pageElements = Array.from(book.children);
+  let coverReady=false, visibleIndex=0;
   function loadNearby(index){
+    visibleIndex=index;
+    if(!coverReady && index===0) return;
     const start=Math.max(0,index-2), end=Math.min(pages.length-1,index+4);
     for(let i=start;i<=end;i++){
       const im=pageElements[i]?.querySelector('img[data-src]');
       if(im){ im.src=im.dataset.src; delete im.dataset.src; }
     }
   }
-  loadNearby(0);
+  const cover=pageElements[0].querySelector('img');
+  cover.onload=cover.onerror=()=>{ if(coverReady) return; coverReady=true; loadNearby(visibleIndex); };
+  cover.fetchPriority='high'; cover.src=cover.dataset.src; delete cover.dataset.src;
 
   const ASPECT = 1.4535; // page width / height
   // Upright phones read one page at a time; every other screen keeps two-page spreads, like the real book.
-  const uprightPhone=matchMedia('(max-width:640px) and (orientation:portrait)');
-  const pageMode=()=>uprightPhone.matches ? {usePortrait:true, minWidth:400} : {usePortrait:false, minWidth:120};
+  // CHOICE: measured from the window, because Safari can report a rotation before matchMedia catches up.
+  const isUprightPhone=()=>innerWidth<=640 && innerHeight>innerWidth;
+  const pageMode=()=>isUprightPhone() ? {usePortrait:true, minWidth:400} : {usePortrait:false, minWidth:120};
   const pf = new St.PageFlip(book,{
     width:700, height:Math.round(700/ASPECT), size:'stretch',
     minWidth:120, maxWidth:1100, minHeight:83, maxHeight:757,
@@ -231,10 +261,13 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
   // fit the book inside the stage
   function fit(){
     const st=document.querySelector('.bookwrap').getBoundingClientRect();
-    const spreadW = Math.min(st.width, st.height*ASPECT*(uprightPhone.matches?1:2));
+    const spreadW = Math.min(st.width, st.height*ASPECT*(isUprightPhone()?1:2));
     book.style.width = Math.floor(spreadW)+'px';
   }
-  fit(); pf.update(); addEventListener('resize',()=>{Object.assign(pf.getSettings(), pageMode()); fit(); pf.update();});
+  function relayout(){ Object.assign(pf.getSettings(), pageMode()); fit(); pf.update(); }
+  relayout(); addEventListener('resize',relayout);
+  // Runs once the stage has its final size, for example after Safari finishes rotating.
+  new ResizeObserver(relayout).observe(document.querySelector('.stage'));
 
   const count=document.getElementById('count'), toCover=document.getElementById('toCover');
   toCover.onclick=()=>{
@@ -302,7 +335,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     zk=k; Z.classList.add('open'); zl.style.display='flex'; zi.style.opacity=0;
     document.getElementById('zcount').textContent=pages[k].n+' / '+total;
     zi.onload=()=>{ zl.style.display='none'; zi.style.opacity=1; resetView(); };
-    zi.src='pages/full/'+pages[k].f;
+    zi.src=zoomSrc(pages[k].f);
   }
   function closeZoom(){ Z.classList.remove('open'); }
   function step(d){ const j=real.indexOf(zk)+d; if(j>=0&&j<real.length){ openZoom(real[j]); pf.turnToPage(real[j]); upd(); } }
@@ -333,6 +366,28 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
     const r=book.getBoundingClientRect();
     openZoom(v.length>1 && e.clientX>r.left+r.width/2 ? v[1] : v[0]);
   });
+
+  // Phone held sideways: controls show briefly, then on every tap
+  const app=document.querySelector('.app'), sideways=matchMedia('(max-height:520px) and (orientation:landscape) and (pointer:coarse)');
+  let uiTimer=0, tap=null;
+  function showUi(on){ clearTimeout(uiTimer); app.classList.toggle('show-ui',on); if(on) uiTimer=setTimeout(()=>showUi(false),3500); }
+  const stage=document.querySelector('.stage');
+  stage.addEventListener('pointerdown',e=>{ tap={x:e.clientX,y:e.clientY,t:e.timeStamp}; });
+  stage.addEventListener('pointerup',e=>{
+    if(sideways.matches && tap && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10 && e.timeStamp-tap.t<400) showUi(!app.classList.contains('show-ui'));
+    tap=null;
+  });
+  // Using a control keeps them visible a little longer
+  app.querySelectorAll('header,footer').forEach(bar=>bar.addEventListener('click',()=>{ if(sideways.matches) showUi(true); }));
+  sideways.addEventListener('change',()=>showUi(sideways.matches));
+  if(sideways.matches) showUi(true);
+
+  const fullBtn=document.getElementById('fullBtn');
+  if(document.fullscreenEnabled){
+    fullBtn.hidden=false;
+    fullBtn.onclick=()=>document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
+    document.addEventListener('fullscreenchange',()=>{ fullBtn.textContent=document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+  }
 
   // credits dialog
   const CR=document.getElementById('credits'), crBtn=document.getElementById('creditsBtn');

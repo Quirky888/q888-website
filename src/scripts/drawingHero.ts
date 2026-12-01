@@ -1,3 +1,4 @@
+import { PHONE_QUERY } from '../lib/phoneQuery';
 import { prefersStill } from './drawnWork';
 
 // First screen of Selected Practice: scrolling moves through frames of the recorded drawing.
@@ -50,7 +51,9 @@ export function initDrawingHero(): void {
     requestAnimationFrame(update);
   };
 
-  const queue = loadOrder(count);
+  const frameBase = window.matchMedia(PHONE_QUERY).matches ? hero.dataset.frameBasePhone : hero.dataset.frameBase;
+  // Frame 0 is the photograph already on the page, at full size.
+  const queue = loadOrder(count).filter((index) => index > 0);
   const loadNext = () => {
     const index = queue.shift();
     if (index === undefined) return;
@@ -61,10 +64,21 @@ export function initDrawingHero(): void {
       loadNext();
     };
     image.onerror = loadNext;
-    image.src = `${hero.dataset.frameBase}${String(index).padStart(2, '0')}.webp`;
+    image.src = `${frameBase}${String(index).padStart(2, '0')}.webp`;
   };
-  // Four downloads at a time keep the rest of the page responsive.
-  for (let i = 0; i < 4; i++) loadNext();
+  const start = () => {
+    if (photo?.naturalWidth) frames[0] = photo;
+    request();
+    // Four downloads at a time keep the rest of the page responsive.
+    for (let i = 0; i < 4; i++) loadNext();
+  };
+  // The photograph comes first; the other frames wait for it.
+  const photo = hero.querySelector<HTMLImageElement>('.sp-hero-photo');
+  if (!photo || photo.complete) start();
+  else {
+    photo.addEventListener('load', start, { once: true });
+    photo.addEventListener('error', start, { once: true });
+  }
 
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', request);

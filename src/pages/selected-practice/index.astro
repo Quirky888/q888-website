@@ -4,16 +4,18 @@ import PracticeLayout from '../../layouts/PracticeLayout.astro';
 import PracticeImage from '../../components/PracticeImage.astro';
 import DrawnWork from '../../components/DrawnWork.astro';
 import images from '../../data/practiceImages.json';
+import { practiceImage } from '../../lib/practiceImage';
 import { practiceWorks, stickerStories } from '../../data/selectedPractice';
 const HERO_FRAMES = 36;
 const HERO_FRAME_BASE = '/images/practice/draw/baba-yaga/';
+const HERO_FRAME_BASE_PHONE = '/images/practice/draw/baba-yaga-m/';
 const storyHref = (slug: string) => `/selected-practice/${slug}/`;
 const [heroWork, ...drawings] = practiceWorks.filter(work => work.group === 'drawing');
 const objects = practiceWorks.filter(work => work.object);
 const stickers = practiceWorks.find(work => work.slug === 'handmade-nonsense')!;
 ---
 <PracticeLayout title="Selected Practice — Q888" description="Drawings that grow out of photographs, handmade collages and stickers, and an altered book by Q888." image="/images/practice/self-portrait.webp" tone="dark" wide>
-  <header class="sp-hero" data-drawing-hero data-frames={HERO_FRAMES} data-frame-base={HERO_FRAME_BASE}>
+  <header class="sp-hero" data-drawing-hero data-frames={HERO_FRAMES} data-frame-base={HERO_FRAME_BASE} data-frame-base-phone={HERO_FRAME_BASE_PHONE}>
     {/* Runs before first paint, so the finished drawing never flashes before the photograph. */}
     <script is:inline>
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData)) {
@@ -31,8 +33,8 @@ const stickers = practiceWorks.find(work => work.slug === 'handmade-nonsense')!;
         </div>
         <div class="sp-hero-work">
           <a class="sp-hero-stage" href={storyHref(heroWork.slug)} aria-label={`${heroWork.title}: story`}>
-            <Image class="sp-hero-final" {...images[heroWork.image]} alt={heroWork.alt} loading="eager" fetchpriority="high" />
-            <Image class="sp-hero-photo" src={`${HERO_FRAME_BASE}00.webp`} width={720} height={960} alt="" loading="eager" />
+            <Image class="sp-hero-final" {...practiceImage(heroWork.image)} alt={heroWork.alt} loading="eager" fetchpriority="low" />
+            <Image class="sp-hero-photo" src={`${HERO_FRAME_BASE}00.webp`} width={720} height={960} alt="" loading="eager" fetchpriority="high" />
             <canvas width="720" height="960" aria-hidden="true"></canvas>
           </a>
           <p class="sp-hero-caption"><a href={storyHref(heroWork.slug)}>{heroWork.title}</a><span class="sp-hero-hint" aria-hidden="true">Scroll to draw ↓</span></p>

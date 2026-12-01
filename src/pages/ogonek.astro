@@ -4,6 +4,8 @@ import PracticeLayout from '../layouts/PracticeLayout.astro';
 import PracticeImage from '../components/PracticeImage.astro';
 
 const page = (number: string) => `/ogonek-reader/pages/${number}.webp`;
+// Phones get the lighter 900 px copy.
+const pageSet = (number: string) => `/ogonek-reader/pages/m/${number}.webp 900w, ${page(number)} 1200w`;
 // Pages where the cut-outs make a sentence. Page numbers follow the online reader.
 const sentences = [
   { pages: ['07'], russian: 'Мы любим керосин / керосина нет', english: 'We love kerosene / no kerosene', alt: 'A shop with a sign reading “kerosene” and a note on its door reading “no kerosene”, with the added words “we love”.' },
@@ -39,7 +41,7 @@ const sentences = [
     {sentences.map(sentence => (
       <figure class:list={['og-sentence', { 'is-spread': sentence.pages.length > 1 }]}>
         <div class="og-pages" role="img" aria-label={sentence.alt}>
-          {sentence.pages.map(number => <Image src={page(number)} width={1200} height={825} alt="" loading="lazy" />)}
+          {sentence.pages.map(number => <Image src={page(number)} srcset={pageSet(number)} sizes="(max-width: 767px) 300px, (max-height: 520px) 300px, 1200px" width={1200} height={825} alt="" loading="lazy" />)}
         </div>
         <figcaption>
           <p class="og-english">{sentence.english.split(' / ').map(line => <span>{line}</span>)}</p>

@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import images from '../data/practiceImages.json';
+import { practiceImage } from '../lib/practiceImage';
 import type { PracticeWork } from '../data/selectedPractice';
 interface Props { work: PracticeWork; eager?: boolean; href?: string; rate?: number; }
 const { work, eager = false, href, rate = 1 } = Astro.props;
@@ -9,8 +9,8 @@ const Stage = href ? 'a' : 'div';
 <!-- DNA: the photograph and the drawing share one place. The recording plays inside the work, not in a player beside it. -->
 <div class="drawn" data-drawn data-drawn-rate={rate * (work.pace ?? 1)}>
   <Stage class="drawn-stage" href={href} aria-label={href ? `${work.title}: story` : undefined}>
-    <Image {...images[work.image]} alt={work.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
-    <video muted playsinline preload="none" data-src={`/videos/practice/${work.drawn}.mp4`} aria-hidden="true" tabindex="-1"></video>
+    <Image {...practiceImage(work.image)} alt={work.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+    <video muted playsinline preload="none" data-src={`/videos/practice/${work.drawn}.mp4`} data-src-phone={`/videos/practice/${work.drawn}-m.mp4`} aria-hidden="true" tabindex="-1"></video>
   </Stage>
   <!-- Shown by the script: without JavaScript the finished drawing simply stays in place. -->
   <div class="drawn-controls" data-drawn-controls hidden>
@@ -44,6 +44,7 @@ const Stage = href ? 'a' : 'div';
   .drawn-controls input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6.5px; border: 1.5px solid var(--text-ink); border-radius: 4px; background: var(--bg-fog); }
   .drawn-controls input::-moz-range-thumb { width: 11px; height: 11px; border: 1.5px solid var(--text-ink); border-radius: 4px; background: var(--bg-fog); }
   .drawn-controls :focus-visible { outline: 2px solid var(--text-ink); outline-offset: 2px; }
+  @media (max-height: 520px) and (orientation: landscape) { .drawn-controls > span { display: none; } }
   @media (prefers-reduced-motion: reduce) { .drawn-stage video { transition: none; } }
 </style>
 
