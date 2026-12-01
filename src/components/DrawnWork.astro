@@ -7,7 +7,7 @@ const { work, eager = false, href, rate = 1 } = Astro.props;
 const Stage = href ? 'a' : 'div';
 ---
 <!-- DNA: the photograph and the drawing share one place. The recording plays inside the work, not in a player beside it. -->
-<div class="drawn" data-drawn data-drawn-rate={rate}>
+<div class="drawn" data-drawn data-drawn-rate={rate * (work.pace ?? 1)}>
   <Stage class="drawn-stage" href={href} aria-label={href ? `${work.title}: story` : undefined}>
     <Image {...images[work.image]} alt={work.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
     <video muted playsinline preload="none" data-src={`/videos/practice/${work.drawn}.mp4`} aria-hidden="true" tabindex="-1"></video>

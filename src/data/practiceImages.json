@@ -59,16 +59,6 @@
     "width": 1800,
     "height": 2400
   },
-  "flower": {
-    "src": "/images/practice/flower.webp",
-    "width": 1799,
-    "height": 2400
-  },
-  "edinburgh-map": {
-    "src": "/images/practice/edinburgh-map.webp",
-    "width": 2000,
-    "height": 1975
-  },
   "sticker-01": {
     "src": "/images/practice/sticker-01.webp",
     "width": 545,
@@ -154,11 +144,6 @@
     "width": 1400,
     "height": 963
   },
-  "ogonek-spread": {
-    "src": "/images/practice/ogonek-spread.webp",
-    "width": 2000,
-    "height": 688
-  },
   "d59b-object": {
     "src": "/images/practice/d59b-object.webp",
     "width": 1250,
@@ -173,5 +158,10 @@
     "src": "/images/practice/special-delivery-object.webp",
     "width": 1264,
     "height": 1800
+  },
+  "ogonek-spread-09-10": {
+    "src": "/images/practice/ogonek-spread-09-10.webp",
+    "width": 2800,
+    "height": 964
   }
 }

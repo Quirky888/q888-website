@@ -6,8 +6,6 @@ body:has([data-practice-tone='dark']) {
   --text-ink: #edebe5;
   --text-muted: #98958c;
   --line-soft: #2a2926;
-  --door-gold: #d9b540;
-  --door-glow: rgba(217, 181, 64, .55);
   color-scheme: dark;
 }
 .practice-paper {
@@ -22,7 +20,7 @@ body:has([data-practice-tone='dark']) {
 
 /* Shared */
 .practice-wrap { width: min(100% - 3rem, 76rem); margin-inline: auto; }
-.practice-shell { padding-block: 7.5rem 4rem; color: var(--text-ink); font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 400; }
+.practice-shell { padding-block: 5.5rem 4rem; color: var(--text-ink); font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 400; }
 .practice-shell.is-wide { padding-block: 0; }
 .practice-shell :where(h1, h2, h3, p, figure, dl, dd, ul) { margin: 0; padding: 0; }
 .practice-shell :where(h1, h2, h3) { font-family: var(--font-door-display); font-weight: 650; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; }
@@ -43,9 +41,6 @@ body:has([data-practice-tone='dark']) {
 /* The French title keeps its own line. */
 .practice-book-title em { display: block; color: var(--text-muted); }
 
-/* CHOICE: metadata scrolls with the page here. Fixed lines ran across the artworks and texts. */
-.practice-top-meta .system-meta { position: absolute; top: 2.75rem; pointer-events: none; }
-.practice-bottom-meta .system-meta { position: static; }
 .practice-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding-block: 1rem; border-top: 1px solid var(--line-soft); color: var(--text-muted); font: .85rem/1.6 var(--font-door-mono); }
 .practice-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 
@@ -109,18 +104,16 @@ body:has([data-practice-tone='dark']) {
 .sp-sticker-pile a { display: block; }
 .sp-sticker-pile img, .practice-wall img { border-radius: 8px; box-shadow: 0 .5rem 1rem -.4rem rgb(0 0 0 / .4); }
 
-/* Overview: book, doors, biography */
+/* Overview: book */
 .sp-book { padding-block: 0 clamp(4rem, 9vw, 8rem); }
 .sp-book-spread, .og-spread { display: block; width: min(100%, 110rem); margin-inline: auto; }
 .sp-book-text { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem 3rem; margin-top: 2rem; }
 .practice-shell .sp-book-text h2 { flex-basis: 100%; font-size: clamp(2.4rem, 5.5vw, 5rem); }
-.sp-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 20rem)); justify-content: center; gap: clamp(1.25rem, 8vw, 8rem); padding-block: clamp(4rem, 9vw, 8rem) clamp(4rem, 9vw, 8rem); }
-.sp-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2rem 3rem; padding-block: 3rem 5rem; border-top: 1px solid var(--line-soft); }
 
 /* Story pages */
 .practice-work { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; margin-top: .75rem; }
 .practice-work-media { position: sticky; top: 4.5rem; }
-.practice-work-media { --drawn-width: min(100%, calc((100svh - 17.5rem) * .75)); }
+.practice-work-media { --drawn-width: min(100%, calc((100svh - 15.5rem) * .75)); }
 .practice-work-media .practice-actions { margin-top: 0; }
 .practice-work-media > .practice-image-button { width: fit-content; max-width: 100%; }
 .practice-work-media > .practice-image-button img { width: auto; max-width: 100%; max-height: calc(100svh - 8rem); }
@@ -133,9 +126,6 @@ body:has([data-practice-tone='dark']) {
 .practice-facts > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .35rem 1rem; padding-top: 1rem; border-top: 1px solid var(--line-soft); }
 .practice-facts dt { color: var(--text-muted); font: .8rem/1.75 var(--font-door-mono); }
 .practice-facts dd { grid-column: 2; font-size: 1rem; line-height: 1.5; }
-.practice-recording { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: end; margin-top: 6rem; }
-.practice-recording video { display: block; width: 100%; height: auto; border-radius: 12px; background: #000; }
-.practice-recording p { margin-top: 1rem; }
 .practice-long { margin-top: 4rem; border-block: 1px solid var(--line-soft); }
 .practice-long summary { display: flex; align-items: center; min-height: 56px; cursor: pointer; font: .85rem/1.5 var(--font-door-mono); }
 .practice-long video { display: block; width: auto; max-width: 100%; height: min(80svh, 46rem); margin: 0 auto 1.5rem; aspect-ratio: 3 / 4; background: #000; }
@@ -160,7 +150,8 @@ body:has([data-practice-tone='dark']) {
 .practice-next span { display: block; margin-bottom: .6rem; color: var(--text-muted); font: .8rem/1.5 var(--font-door-mono); letter-spacing: 0; }
 
 /* Огонёк */
-.og-hero { padding-top: 6.5rem; }
+.og-hero { padding-top: 5rem; }
+.og-cover-caption { padding-top: 1.75rem; }
 .og-hero-text { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem 4rem; align-items: end; padding-bottom: 2.5rem; }
 .og-hero .practice-button { margin-top: 1.5rem; }
 .og-sentences { display: grid; gap: clamp(4rem, 9vw, 8rem); padding-block: clamp(5rem, 11vw, 10rem); }
@@ -189,7 +180,7 @@ body:has([data-practice-tone='dark']) {
   .practice-wrap { width: calc(100% - 2rem); }
   .practice-shell:not(.is-wide) { padding-top: 4rem; }
   .sp-hero-pin { align-items: start; padding-block: 4rem 1rem; }
-  .sp-hero-inner, .sp-drawing, .sp-drawing:nth-child(even), .sp-stickers-head, .sp-about, .practice-work, .practice-recording, .og-hero-text, .og-sentence, .og-sentence:nth-of-type(odd):not(.is-spread), .og-about { grid-template-columns: minmax(0, 1fr); }
+  .sp-hero-inner, .sp-drawing, .sp-drawing:nth-child(even), .sp-stickers-head, .practice-work, .og-hero-text, .og-sentence, .og-sentence:nth-of-type(odd):not(.is-spread), .og-about { grid-template-columns: minmax(0, 1fr); }
   .sp-hero-inner { gap: .75rem; }
   .sp-hero h1 { font-size: clamp(2.6rem, 13.5vw, 4rem); }
   .sp-hero .practice-lead { margin-top: .75rem; font-size: 1.05rem; }
@@ -204,7 +195,6 @@ body:has([data-practice-tone='dark']) {
   .sp-sticker-pile { gap: 1rem; }
   .sp-sticker-pile li { width: 6rem; }
   .sp-sticker-pile li.is-wide { width: 8.5rem; }
-  .sp-doors { gap: 1.25rem; }
   .practice-work-media { position: static; }
   .practice-work { gap: 2rem; }
   .practice-wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.25rem; }

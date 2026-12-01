@@ -2,18 +2,20 @@
 import PracticeLayout from '../../layouts/PracticeLayout.astro';
 import PracticeImage from '../../components/PracticeImage.astro';
 import DrawnWork from '../../components/DrawnWork.astro';
-import { storyWorks, stickerStories } from '../../data/selectedPractice';
+import { practiceWorks, stickerStories } from '../../data/selectedPractice';
 import images from '../../data/practiceImages.json';
 import type { PracticeWork } from '../../data/selectedPractice';
-export function getStaticPaths() { return storyWorks.map(work => ({params: {slug: work.slug}, props: {work}})); }
+export function getStaticPaths() { return practiceWorks.map(work => ({params: {slug: work.slug}, props: {work}})); }
 interface Props { work: PracticeWork; }
 const { work } = Astro.props;
-const following = storyWorks[(storyWorks.findIndex(item => item.slug === work.slug) + 1) % storyWorks.length];
-// Огонёк has its own page; the route goes stickers → book → Digital Ink.
-const next = work.slug === 'handmade-nonsense'
-  ? { href: '/ogonek/', title: 'Огонёк' }
-  : { href: `/selected-practice/${following.slug}/`, title: following.title };
-const backTo = { drawing: 'drawings', collage: work.object ? 'collages' : 'stickers', interactive: 'doors' }[work.group];
+// Same order as the overview: drawings, Огонёк (its own page), collages, stickers, then back to the start.
+const following = practiceWorks[practiceWorks.findIndex(item => item.slug === work.slug) + 1];
+const next = !following
+  ? { label: 'The end', href: '/selected-practice/', title: 'Back to Selected Practice ↑' }
+  : following.group !== work.group
+    ? { label: 'Next', href: '/ogonek/', title: 'Огонёк →' }
+    : { label: 'Next', href: `/selected-practice/${following.slug}/`, title: `${following.title} →` };
+const backTo = work.group === 'drawing' ? 'drawings' : work.object ? 'collages' : 'stickers';
 ---
 <PracticeLayout title={`${work.title} — Q888 Selected Practice`} description={work.summary} image={images[work.image].src} tone={work.group === 'collage' ? 'paper' : 'dark'}>
   <a class="practice-back" href={`/selected-practice/#${backTo}`}>← Selected Practice</a>
@@ -43,17 +45,6 @@ const backTo = { drawing: 'drawings', collage: work.object ? 'collages' : 'stick
     </div>
   </article>
 
-  {work.video && <section class="practice-recording" aria-labelledby="recording-title">
-    <video controls playsinline preload="none" width="1280" height="1708" poster={images[work.image].src} aria-label={`${work.title}: ${work.video.label}`}>
-      <source src={`/videos/practice/${work.video.src}.mp4`} type="video/mp4" />
-      <p>Your browser cannot play this video. <a href={`/videos/practice/${work.video.src}.mp4`}>Open the recording</a>.</p>
-    </video>
-    <div>
-      <h2 id="recording-title">{work.video.label}</h2>
-      <p>{work.video.note}</p>
-    </div>
-  </section>}
-
   {work.fullVideo && <details class="practice-long">
     <summary>Watch the longer recording · 23 minutes</summary>
     <video controls playsinline preload="none" poster={images[work.image].src} aria-label={`${work.title}: longer process recording`}>
@@ -82,7 +73,7 @@ const backTo = { drawing: 'drawings', collage: work.object ? 'collages' : 'stick
     ))}</div>
   </section>}
 
-  <nav class="practice-next" aria-label="Continue exploring"><a href={next.href}><span>Next</span>{next.title} →</a></nav>
+  <nav class="practice-next" aria-label="Continue exploring"><a href={next.href}><span>{next.label}</span>{next.title}</a></nav>
 
   <script>
     // A sticker chosen on the overview arrives here already open.

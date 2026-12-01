@@ -6,14 +6,13 @@ import PracticeImage from '../components/PracticeImage.astro';
 const page = (number: string) => `/ogonek-reader/pages/${number}.webp`;
 // Pages where the cut-outs make a sentence. Page numbers follow the online reader.
 const sentences = [
-  { pages: ['09', '10'], russian: 'Кино с коммунистическим лицом', english: 'Cinema with a communist face', alt: 'Left page: red and white cut-out words around a photograph of an empty swing. Right page: a child’s face with one more cut-out word.' },
   { pages: ['07'], russian: 'Мы любим керосин / керосина нет', english: 'We love kerosene / no kerosene', alt: 'A shop with a sign reading “kerosene” and a note on its door reading “no kerosene”, with the added words “we love”.' },
   { pages: ['14'], russian: 'Социализм мне не мешает жить', english: 'Socialism doesn’t stop me living', alt: 'A wide-eyed man in white tie and tails, cut out and glued over a blurred field of flowers.' },
-  { pages: ['21'], russian: 'С тревогой о завтрашнем / Облик независимого демократа', english: 'Anxious about tomorrow / The image of an independent democrat', alt: 'A curled-up spotted animal between a large headline and a small caption.' },
+  { pages: ['21', '22'], russian: 'С тревогой о завтрашнем / Облик независимого демократа', english: 'Anxious about tomorrow / The image of an independent democrat', alt: 'Left page: a curled-up spotted animal between a large headline and a small caption. Right page: a hand holding flowers, some of them drawn in yellow.' },
   { pages: ['32'], russian: 'Неизбежность кризиса / Против КГБ', english: 'The inevitability of crisis / Against the KGB', alt: 'A pale fish in dark water with two small cut-out phrases.' },
 ];
 ---
-<PracticeLayout title="Огонёк — Le silence de l’oiseau · Q888" description="A quiet photobook from Tbilisi, altered by Q888 with loud headlines from a 1991 Soviet magazine, found print and drawing. Read the complete book online." image="/images/practice/ogonek-spread.webp" tone="dark" wide>
+<PracticeLayout title="Огонёк — Le silence de l’oiseau · Q888" description="A quiet photobook from Tbilisi, altered by Q888 with loud headlines from a 1991 Soviet magazine, found print and drawing. Read the complete book online." image="/images/practice/ogonek-spread-09-10.webp" tone="dark" wide>
   <header class="og-hero">
     <div class="practice-wrap og-hero-text">
       <div>
@@ -26,8 +25,13 @@ const sentences = [
       </div>
     </div>
     <a class="og-spread" href="/ogonek-reader/" aria-label="Open the complete book">
-      <PracticeImage image="ogonek-spread" alt="A spread from the book: a curled-up spotted animal under the headline “С тревогой о завтрашнем”, beside a hand holding flowers, some of them drawn in yellow." eager />
+      <PracticeImage image="ogonek-spread-09-10" alt="Pages 9 and 10 of the book: red cut-out words around a photograph of an empty swing, and a child’s face beside one more word. Together they read “Cinema with a communist face” in Russian." eager />
     </a>
+    <div class="practice-wrap og-cover-caption">
+      <p class="og-english">Cinema with a communist face</p>
+      <p class="og-russian" lang="ru">Кино с коммунистическим лицом</p>
+      <p class="practice-meta">Pages 9–10</p>
+    </div>
   </header>
 
   <section class="practice-wrap og-sentences" aria-labelledby="sentences-title">
@@ -60,5 +64,5 @@ const sentences = [
       <div><dt>Silent collaborators</dt><dd>The original photographs, texts and printed fragments remain the work of their authors. Full credits are in the reader.</dd></div>
     </dl>
   </section>
-  <nav class="practice-wrap practice-next og-next" aria-label="Continue exploring"><a href="/selected-practice/digital-ink-flower/"><span>Next</span>Digital Ink — Flower? →</a></nav>
+  <nav class="practice-wrap practice-next og-next" aria-label="Continue exploring"><a href="/selected-practice/d59b/"><span>Next</span>D59B →</a></nav>
 </PracticeLayout>

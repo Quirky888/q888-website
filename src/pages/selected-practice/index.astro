@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import PracticeLayout from '../../layouts/PracticeLayout.astro';
 import PracticeImage from '../../components/PracticeImage.astro';
 import DrawnWork from '../../components/DrawnWork.astro';
-import DoorArch from '../../components/DoorArch.astro';
 import images from '../../data/practiceImages.json';
 import { practiceWorks, stickerStories } from '../../data/selectedPractice';
 const HERO_FRAMES = 36;
@@ -12,9 +11,8 @@ const storyHref = (slug: string) => `/selected-practice/${slug}/`;
 const [heroWork, ...drawings] = practiceWorks.filter(work => work.group === 'drawing');
 const objects = practiceWorks.filter(work => work.object);
 const stickers = practiceWorks.find(work => work.slug === 'handmade-nonsense')!;
-const doors = practiceWorks.filter(work => work.group === 'interactive');
 ---
-<PracticeLayout title="Selected Practice — Q888" description="Drawings that grow out of photographs, handmade collages and stickers, an altered book, Digital Ink and the Edinburgh Magical Map by Q888." image="/images/practice/self-portrait.webp" tone="dark" wide>
+<PracticeLayout title="Selected Practice — Q888" description="Drawings that grow out of photographs, handmade collages and stickers, and an altered book by Q888." image="/images/practice/self-portrait.webp" tone="dark" wide>
   <header class="sp-hero" data-drawing-hero data-frames={HERO_FRAMES} data-frame-base={HERO_FRAME_BASE}>
     {/* Runs before first paint, so the finished drawing never flashes before the photograph. */}
     <script is:inline>
@@ -28,7 +26,7 @@ const doors = practiceWorks.filter(work => work.group === 'interactive');
           <h1>Selected Practice</h1>
           <p class="practice-lead">I photograph a place. Later I draw what else might live there.</p>
           <nav class="sp-index" aria-label="Practice sections">
-            <a href="#drawings">Drawings</a><a href="#ogonek">Огонёк</a><a href="#collages">Collages</a><a href="#stickers">Stickers</a><a href="#doors">Digital Ink & map</a><a href="#biography">CV</a>
+            <a href="#drawings">Drawings</a><a href="#ogonek">Огонёк</a><a href="#collages">Collages</a><a href="#stickers">Stickers</a>
           </nav>
         </div>
         <div class="sp-hero-work">
@@ -57,7 +55,7 @@ const doors = practiceWorks.filter(work => work.group === 'interactive');
   </section>
 
   <section class="sp-book" id="ogonek" aria-labelledby="ogonek-title">
-    <a class="sp-book-spread" href="/ogonek/" aria-label="Огонёк — Le silence de l’oiseau"><PracticeImage image="ogonek-spread" alt="A spread from the book: a curled-up spotted animal under the headline “С тревогой о завтрашнем”, beside a hand holding flowers, some of them drawn in yellow." /></a>
+    <a class="sp-book-spread" href="/ogonek/" aria-label="Огонёк — Le silence de l’oiseau"><PracticeImage image="ogonek-spread-09-10" alt="Pages 9 and 10 of the book: red cut-out words around a photograph of an empty swing, and a child’s face beside one more word. Together they read “Cinema with a communist face” in Russian." /></a>
     <div class="practice-wrap sp-book-text">
       <h2 id="ogonek-title" class="practice-book-title"><span lang="ru">Огонёк</span> <em lang="fr">le silence de l’oiseau</em></h2>
       <p>A quiet photobook from Tbilisi. Loud headlines from 1991.</p>
@@ -97,20 +95,6 @@ const doors = practiceWorks.filter(work => work.group === 'interactive');
       </ul>
     </section>
   </div>
-
-  <section class="practice-wrap sp-doors" id="doors" aria-label="Digital Ink and the Edinburgh Magical Map">
-    {doors.map((work, index) => (
-      <DoorArch id={work.slug} title={work.title} descriptor={work.summary} href={work.projectHref ?? storyHref(work.slug)} image={images[work.image].src} index={index} />
-    ))}
-  </section>
-
-  <section class="practice-wrap sp-about" id="biography" aria-labelledby="biography-title">
-    <h2 id="biography-title">Alexander Sestakovs, Q888</h2>
-    <div>
-      <p class="practice-lead">Latvian-born artist based in Edinburgh. I work with drawing, photography, found print and digital interfaces.</p>
-      <div class="practice-actions"><a class="practice-button" href="/bureaucracy/#earth">Artist CV</a><a href="/docs/Q888_Artist_CV_Earth.pdf" download>CV as PDF</a><a href="mailto:hello@q888.space">hello@q888.space</a></div>
-    </div>
-  </section>
 
   <script>
     import { initDrawingHero } from '../../scripts/drawingHero';

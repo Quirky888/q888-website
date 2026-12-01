@@ -4,7 +4,7 @@ export type PracticeImageId = keyof typeof images;
 export interface PracticeWork {
   slug: string;
   title: string;
-  group: 'drawing' | 'collage' | 'interactive';
+  group: 'drawing' | 'collage';
   image: PracticeImageId;
   /** The physical work on its own: the photo straightened and cropped to the object's edge. */
   object?: PracticeImageId;
@@ -20,26 +20,25 @@ export interface PracticeWork {
   credits?: string[];
   /** Starts at the photograph and ends at the drawing; made for playing in place and for scrubbing. */
   drawn?: string;
+  /** Playback pace against the other recordings: 0.8 is 20% slower. */
+  pace?: number;
   source?: { image: PracticeImageId; caption: string };
-  video?: { src: string; label: string; note: string };
   fullVideo?: string;
   links?: { href: string; label: string }[];
-  /** The work already has its own project page, so there is no story page here. */
-  projectHref?: string;
 }
 
 export const practiceWorks: PracticeWork[] = [
   {
     slug: 'baba-yagas-house', title: 'Baba Yaga’s House', group: 'drawing', image: 'baba-yaga',
     alt: 'A red wooden house transformed with white drawn patterns, a heart on the roof and clawed legs.',
-    medium: 'Digital drawing over photography',
-    summary: 'An ordinary wooden house grows legs.',
+    medium: 'Digital drawing in Procreate over photography',
+    summary: 'A house in Ventspils remembers it has legs.',
     story: [
-      'The house in the photograph is still there. The drawing follows its roof, windows and walls until it can stand up.',
-      'Partway through the recording, a pencil sketch is laid over the photograph. Then the legs arrive.',
+      'In the fairy tales, Baba Yaga’s house walks around the forest on chicken legs. I found this one in Ventspils, Latvia, standing very still and pretending to be an ordinary house.',
+      'I photographed it, then drew over the photograph in Procreate until the fairy tale came out. First the patterns, then the legs.',
     ],
     drawn: 'baba-yaga-drawn',
-    source: { image: 'baba-yaga-source', caption: 'The house before the drawing was added.' },
+    source: { image: 'baba-yaga-source', caption: 'The house in Ventspils, Latvia, before the drawing.' },
   },
   {
     slug: 'interdimensional-self-portrait', title: 'Interdimensional Self Portrait', group: 'drawing',
@@ -64,6 +63,7 @@ export const practiceWorks: PracticeWork[] = [
       'I developed the idea in an experiment with ChatGPT as a conceptual collaborator. The photography and drawing are mine.',
     ],
     drawn: 'corona-silent-drawn',
+    pace: 0.8,
     source: { image: 'corona-source', caption: 'The original Belgrade street photograph.' },
   },
   {
@@ -137,30 +137,7 @@ export const practiceWorks: PracticeWork[] = [
     ],
     links: [{ href: '/overpriced/', label: 'Overpriced: a separate sticker project' }],
   },
-  {
-    slug: 'digital-ink-flower', title: 'Digital Ink — Flower?', group: 'interactive', image: 'flower',
-    alt: 'Digital Ink on an iPad showing a flower assembled from individually coloured square ink cells.',
-    year: '2026', medium: 'Experimental digital medium and iPad application', dimensions: '25 × 25 digital ink cells · screenshot 2048 × 2732 px',
-    summary: 'A flower made from inks that remember where they came from.',
-    story: [
-      'Each coloured cell holds a digital ink made from a photograph or an existing artwork. It keeps its identity and its connection to that image.',
-      'The canvas is only 25 × 25 cells. What can I make when the material is finite and already carries a memory of something else?',
-    ],
-    video: { src: 'digital-ink', label: 'Digital Ink in use', note: 'A screen recording of the working app, with sound · 1 min 55 s' },
-    links: [{ href: '/dink/', label: 'Explore Digital Ink' }],
-  },
-  {
-    slug: 'edinburgh-magical-map', title: 'Edinburgh Magical Map', group: 'interactive', image: 'edinburgh-map',
-    alt: 'A colourful illustrated Edinburgh of interconnected creatures, mushrooms, buildings and hidden places.',
-    year: '2026', medium: 'Digital illustration, interactive cartography and storytelling', dimensions: '9603 × 9481 px',
-    summary: 'Another layer of Edinburgh. You can walk in.',
-    story: [],
-    projectHref: '/map/',
-  },
 ];
-
-/** Works with a story page under /selected-practice/. */
-export const storyWorks = practiceWorks.filter(work => !work.projectHref);
 
 // The archive's titles are working titles, not newly asserted official names.
 export const stickerStories = [
