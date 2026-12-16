@@ -52,7 +52,8 @@ function handleClick(e: Event) {
 
 function handleTouchEnd(e: TouchEvent) {
   const link = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-scroll]");
-  if (!link) return;
+  // SlimNav closes its menu on click. Let a tap dispatch that click too.
+  if (!link || link.closest("[data-slim-nav]")) return;
   // Let handleScroll call e.preventDefault() only if it handles the event
   handleScroll(e, link);
 }

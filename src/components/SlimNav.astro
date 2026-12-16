@@ -70,6 +70,15 @@ const onMap = Astro.url.pathname === "/q-line/";
       ) return;
 
       const mobileViewport = window.matchMedia("(max-width: 767px)");
+      const contact = document.querySelector("[data-q-home] #contact");
+      let contactObserver: IntersectionObserver | undefined;
+
+      if (contact) {
+        contactObserver = new IntersectionObserver(([entry]) => {
+          nav.classList.toggle("contact-visible", entry.isIntersecting);
+        });
+        contactObserver.observe(contact);
+      }
 
       const setOpen = (isOpen: boolean) => {
         nav.classList.toggle("open", isOpen);
@@ -97,7 +106,7 @@ const onMap = Astro.url.pathname === "/q-line/";
 
       mobileViewport.addEventListener("change", handleViewportChange);
 
-      links.querySelectorAll("a").forEach((link) => {
+      nav.querySelectorAll("a").forEach((link) => {
         link.addEventListener("click", () => setOpen(false));
       });
 
@@ -116,6 +125,7 @@ const onMap = Astro.url.pathname === "/q-line/";
         "astro:before-swap",
         () => {
           mobileViewport.removeEventListener("change", handleViewportChange);
+          contactObserver?.disconnect();
         },
         { once: true },
       );
@@ -170,12 +180,12 @@ const onMap = Astro.url.pathname === "/q-line/";
       pointer-events: none;
     }
 
-    .slim-nav.open {
+    .slim-nav:is(.open, .contact-visible) {
       background: color-mix(in srgb, var(--bg-fog) 95%, transparent);
       border-bottom-color: var(--line-soft);
     }
 
-    .slim-nav.open .slim-wordmark {
+    .slim-nav:is(.open, .contact-visible) .slim-wordmark {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
@@ -248,6 +258,7 @@ const onMap = Astro.url.pathname === "/q-line/";
 
   @media (max-width: 767px) {
     .slim-wordmark {
+      min-width: 44px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;

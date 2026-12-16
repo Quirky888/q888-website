@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 import NarMailChatbot from "../components/NarMailChatbot.astro";
 import { getEntry } from "astro:content";
 import DOMPurify from "isomorphic-dompurify";
@@ -29,7 +28,6 @@ const oops = oopsEntry.data;
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta position="top" />
 
   <main class="relative min-h-screen pt-10 md:pt-11">
     <div class="narmail-eden-wrap">
@@ -282,7 +280,6 @@ const oops = oopsEntry.data;
   </main>
 
   <div class="hidden md:block">
-    <SystemMeta position="bottom" />
   </div>
 </Layout>
 
@@ -576,7 +573,6 @@ const oops = oopsEntry.data;
 
   /* ─── Hide nav when viewer is open ─── */
   :global(.is-viewer-open [data-slim-nav]),
-  :global(.is-viewer-open [data-system-meta]),
   :global(.is-viewer-open [data-subpage-nav]),
   :global(.is-viewer-open .mobile-escape-nav) {
     display: none !important;

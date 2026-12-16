@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 import ConstitutionDraft from "../components/ConstitutionDraft.astro";
 import { getEntry } from "astro:content";
 import DOMPurify from "isomorphic-dompurify";
@@ -50,7 +49,6 @@ const v1Progress = v1Total > 0 ? Math.round((v1Handled / v1Total) * 100) : 0;
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta position="top" />
 
   <main class="relative min-h-[100dvh] pt-10 md:pt-11">
     <div class="president-eden-wrap">
@@ -537,7 +535,6 @@ const v1Progress = v1Total > 0 ? Math.round((v1Handled / v1Total) * 100) : 0;
   </main>
 
   <div class="hidden md:block">
-    <SystemMeta position="bottom" />
   </div>
 </Layout>
 
@@ -1242,7 +1239,6 @@ const v1Progress = v1Total > 0 ? Math.round((v1Handled / v1Total) * 100) : 0;
 
   /* ─── Hide nav when viewer is open ─── */
   :global(.is-viewer-open [data-slim-nav]),
-  :global(.is-viewer-open [data-system-meta]),
   :global(.is-viewer-open [data-subpage-nav]),
   :global(.is-viewer-open .mobile-escape-nav) {
     display: none !important;

@@ -39,6 +39,12 @@ Q888 is Alexander Sestakovs, a multidisciplinary artist based in Edinburgh, Scot
 - Record: Site-specific objects from the underground mycelium phase. A white cube was not required.
 - Status: Physical works.
 
+### Mycelium Festival — Chateau Chapiteau, Georgia, 2023
+
+- Format: Forest festival.
+- Record: Helped to organise the festival.
+- Status: Field record.
+
 ### Private Flat Exhibitions — Edinburgh, Scotland
 
 - Format: Invitation-only exhibition.

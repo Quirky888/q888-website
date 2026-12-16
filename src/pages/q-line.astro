@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import SlimNav from "../components/SlimNav.astro";
 import SubPageNav from "../components/SubPageNav.astro";
-import SystemMeta from "../components/SystemMeta.astro";
 import { home, hiddenStation, lines, stations, unmappedRoutes, type LabelSide } from "../data/qLine";
 import { cityMagic } from "../lib/qLineCity";
 import { houseMarkup, mushroomMarkup, turtleMarkup } from "../lib/qLineHouse";
@@ -58,7 +57,6 @@ const groundY = 488;
 const approach = `${fromX},${fromY} ${fromX - 30},${groundY} ${houseDoorX},${groundY}`;
 
 const magic = cityMagic();
-const metaStations = String(stations.length + 1);
 
 // The service board is read from the same registry as the map: a line with a station that is
 // still being built is on planned works; otherwise it is running. No invented faults.
@@ -122,14 +120,6 @@ const graph = JSON.stringify({
 >
   <SubPageNav />
   <SlimNav />
-  <SystemMeta
-    position="top"
-    customItems={[
-      { field: "ql_lines", label: "LINES", value: String(lines.length).padStart(2, "0"), width: 2 },
-      { field: "ql_stations", label: "STATIONS", value: metaStations, width: 2 },
-      { field: "ql_unmapped", label: "UNMAPPED", value: "SOME", width: 4 },
-    ]}
-  />
 
   <main class="qline">
     <header class="ql-shell ql-hero">

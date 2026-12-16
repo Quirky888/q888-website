@@ -25,6 +25,7 @@ const chapters = [
   { id: "connections", number: "04", name: "Connections" },
   { id: "school", number: "05", name: "School" },
   { id: "gallery", number: "06", name: "Gallery" },
+  { id: "philosophy-as-behaviour", number: "07", name: "Philosophy as Behaviour" },
 ];
 
 
@@ -304,6 +305,39 @@ const chapters = [
       </div>
     </section>
 
+    <section class="ink-chapter" id="philosophy-as-behaviour" aria-labelledby="philosophy-as-behaviour-title" data-ink-chapter>
+      <div class="ink-wrap">
+        <p class="ink-mono ink-label">07 / Artistic research · 2027</p>
+        <h2 id="philosophy-as-behaviour-title" class="ink-mega ink-mega--long">Philosophy as Behaviour</h2>
+        <p class="ink-sub">What changes when a colour has a past of its own?</p>
+        <div class="ink-more-body">
+          <p>I made Digital Ink for myself. In 2027, I’ll spend six months working with it as an art material, making prototypes and talking with participants about what happens when the colours they draw with carry histories and follow rules of their own.</p>
+          <dl class="ink-research-questions">
+            <div>
+              <dt>Continuity</dt>
+              <dd>How does a material carry its past?</dd>
+            </div>
+            <div>
+              <dt>Knowledge</dt>
+              <dd>What can an Ink learn through use?</dd>
+            </div>
+            <div>
+              <dt>Relationship</dt>
+              <dd>How do connections change an Ink over time?</dd>
+            </div>
+            <div>
+              <dt>Consequence</dt>
+              <dd>What remains after a decision on the canvas?</dd>
+            </div>
+          </dl>
+        </div>
+        {/* TODO: Confirm the logo for this funding agreement with Creative Scotland and request the approved asset. */}
+        <p class="ink-research-credit">
+          In December 2026, I was awarded funding for this research through Creative Scotland’s Open Fund for Individuals.<br />
+          Supported by the National Lottery through Creative Scotland.
+        </p>
+      </div>
+    </section>
   </div>
 
   <!-- ───────── Back into the light ───────── -->
@@ -1247,6 +1281,35 @@ const chapters = [
     background: var(--cream);
     border-color: var(--cream);
     color: var(--dusk);
+  }
+
+  .ink-research-questions {
+    display: grid;
+    gap: 1rem 2rem;
+    margin-block-start: 2rem;
+    line-height: 1.55;
+  }
+  .ink-research-questions > div {
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--line);
+  }
+  .ink-research-questions dt {
+    font-weight: 600;
+  }
+  .ink-research-questions dd {
+    margin: 0.25rem 0 0;
+    color: var(--fg-muted);
+  }
+  .ink-research-credit {
+    max-inline-size: 40rem;
+    margin-block-start: 2rem;
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+  @media (min-width: 700px) {
+    .ink-research-questions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   /* ───────── Finale: back in the light, like the landing ───────── */
