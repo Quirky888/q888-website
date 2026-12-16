@@ -118,6 +118,19 @@ const structuredData = [
       </aside>
     </header>
 
+    <section class="research-funding" aria-labelledby="research-funding-title">
+      <div class="research-live-project">
+        <p class="research-kicker">Funded artistic research</p>
+        <h2 id="research-funding-title">Digital Ink: Philosophy as Behaviour</h2>
+        <p>
+          In 2027, Q888 will spend six months exploring how digital materials carry memory,
+          learn through use and change through relationships and creative decisions. Q888 was
+          awarded funding for the research through Creative Scotland’s Open Fund for Individuals.
+        </p>
+        <a href="/dink/#philosophy-as-behaviour">Explore the research</a>
+      </div>
+    </section>
+
     <section class="research-index" aria-labelledby="research-index-title">
       <div class="research-section-heading">
         <p>Filed concepts</p>
@@ -216,6 +229,7 @@ const structuredData = [
   }
 
   .research-hero,
+  .research-funding,
   .research-index,
   .research-documents,
   .research-footer {
@@ -367,7 +381,7 @@ const structuredData = [
     color: #8da69f;
   }
 
-  .research-live-project p {
+  .research-live-project p:not(.research-kicker) {
     margin-top: 0.8rem;
     color: #c1bfba;
     line-height: 1.65;
@@ -378,6 +392,20 @@ const structuredData = [
     margin-top: 1rem;
     color: #b7d8cf;
     text-underline-offset: 0.3em;
+  }
+
+  .research-funding h2 {
+    margin-block-start: 0.65rem;
+    font-size: clamp(1.5rem, 3vw, 2.6rem);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .research-funding a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: 0.5rem;
   }
 
   .research-card blockquote {

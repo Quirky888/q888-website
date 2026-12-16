@@ -207,6 +207,7 @@ const earthContacts = [
   { label: "GitHub", value: "Quirky888", href: "https://github.com/Quirky888" },
 ];
 const CV_PDF = "/docs/Q888_Artist_CV_Earth.pdf";
+const digitalInkResearchPath = "/dink/#philosophy-as-behaviour";
 
 // DNA: This is a disputed chronology, not a conventional list of career milestones.
 // Each era is grounded in an existing Q888 project or concept, while dates remain mythically unreliable.
@@ -380,6 +381,15 @@ const disputedChronology = [
           </p>
           <p>Open to exhibitions, residencies, commissions and collaborations.</p>
         </div>
+      </section>
+
+      <section class="earth-cv-block" aria-labelledby="earth-cv-grants">
+        <h2 id="earth-cv-grants">Grants &amp; Awards</h2>
+        <p>
+          <strong>2026 · Creative Scotland — Open Fund for Individuals</strong><br />
+          <strong><a href={`https://${SITE}${digitalInkResearchPath}`}>Digital Ink: Philosophy as Behaviour</a></strong><br />
+          Artist-led research and development. Awarded December 2026 · Research period 2027.
+        </p>
       </section>
 
       <section class="earth-cv-block" aria-labelledby="earth-cv-exhibitions">
@@ -1060,6 +1070,11 @@ const disputedChronology = [
                 class="square-bubbles-mark"
                 aria-hidden="true"></span></span
             >.
+          </p>
+          <p>
+            The mushroom has made it into a funding file. In December 2026, I was
+            awarded funding through Creative Scotland’s Open Fund for Individuals for
+            <a class="earth-research-link" href={digitalInkResearchPath}><em>Digital Ink: Philosophy as Behaviour</em></a>.
           </p>
         </div>
         <div class="contact-card">
@@ -3061,6 +3076,12 @@ const disputedChronology = [
     line-height: 1.48 !important;
   }
 
+  .earth-research-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
   .square-bubbles-credit {
     display: inline-flex;
     align-items: baseline;
@@ -4199,6 +4220,12 @@ const disputedChronology = [
 
     .earth-cv-rows li {
       grid-template-columns: 9rem minmax(0, 1fr);
+    }
+
+    .earth-cv-foot {
+      margin-top: 1rem;
+      row-gap: 0.25rem;
+      break-inside: avoid;
     }
   }
 </style>
